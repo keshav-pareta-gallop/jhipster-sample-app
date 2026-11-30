@@ -15,9 +15,9 @@
       "healthCheck": { "path": "/", "timeoutSeconds": 300 }
     }
   },
-  "routes": [
-    { "path": "/api", "service": "backend", "stripPrefix": false },
-    { "path": "/management", "service": "backend", "stripPrefix": false },
-    { "path": "/", "service": "frontend" }
-  ]
+  "routes": {
+    "/api": { "service": "backend", "stripPrefix": false },
+    "/management": { "service": "backend", "stripPrefix": false },
+    "/": { "service": "frontend", "stripPrefix": false }
+  }
 }
