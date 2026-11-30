@@ -10,7 +10,8 @@
         "adminAuthority": "Authority",
         "bankAccount": "Bank Account",
         "label": "Label",
-        "operation": "Operation"
+        "operation": "Operation",
+        "budget": "Budget"
       },
       "account": {
         "main": "Account",
