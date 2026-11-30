@@ -46,6 +46,26 @@ public interface OperationRepository extends OperationRepositoryWithBagRelations
     )
     Optional<Operation> findOneWithToOneRelationships(@Param("id") Long id);
 
+    default Page<Operation> findAllWithEagerRelationshipsByUserLogin(String login, Pageable pageable) {
+        return this.fetchBagRelationships(this.findAllWithToOneRelationshipsByUserLogin(login, pageable));
+    }
+
+    /**
+     * Operations of the accounts owned by {@code login} (paginated, bank account and recurring operation fetched).
+     */
+    @Query(
+        value = "select operation from Operation operation left join fetch operation.bankAccount left join fetch operation.recurringOperation " +
+            "where operation.bankAccount.user.login = :login",
+        countQuery = "select count(operation) from Operation operation where operation.bankAccount.user.login = :login"
+    )
+    Page<Operation> findAllWithToOneRelationshipsByUserLogin(@Param("login") String login, Pageable pageable);
+
+    @Query(
+        value = "select operation from Operation operation where operation.bankAccount.user.login = :login",
+        countQuery = "select count(operation) from Operation operation where operation.bankAccount.user.login = :login"
+    )
+    Page<Operation> findAllByUserLogin(@Param("login") String login, Pageable pageable);
+
     /**
      * Sum of the amounts of an account's operations dated on or after {@code from} (0 when none).
      */

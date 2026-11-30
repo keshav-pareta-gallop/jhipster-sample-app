@@ -10,8 +10,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import io.github.jhipster.sample.IntegrationTest;
+import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.domain.Operation;
+import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.repository.OperationRepository;
+import io.github.jhipster.sample.repository.UserRepository;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -68,6 +71,16 @@ class OperationResourceIT {
     private OperationRepository operationRepositoryMock;
 
     @Autowired
+    private BankAccountRepository bankAccountRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    private static final BigDecimal ACCOUNT_BALANCE = new BigDecimal("1000.00");
+
+    private BankAccount bankAccount;
+
+    @Autowired
     private EntityManager em;
 
     @Autowired
@@ -99,7 +112,11 @@ class OperationResourceIT {
 
     @BeforeEach
     void initTest() {
-        operation = createEntity();
+        // Operations hang off an account owned by the @WithMockUser user ("user"), as required by the ownership rules.
+        bankAccount = bankAccountRepository.saveAndFlush(
+            new BankAccount().name("operation-it").balance(ACCOUNT_BALANCE).user(userRepository.findOneByLogin("user").orElseThrow())
+        );
+        operation = createEntity().bankAccount(bankAccount);
     }
 
     @AfterEach
@@ -108,6 +125,16 @@ class OperationResourceIT {
             operationRepository.delete(insertedOperation);
             insertedOperation = null;
         }
+        if (bankAccount != null) {
+            bankAccountRepository.findById(bankAccount.getId()).ifPresent(bankAccountRepository::delete);
+            bankAccount = null;
+        }
+    }
+
+    private BigDecimal persistedBalance() {
+        BankAccount account = bankAccountRepository.findById(bankAccount.getId()).orElseThrow();
+        em.refresh(account);
+        return account.getBalance();
     }
 
     @Test
@@ -128,6 +155,8 @@ class OperationResourceIT {
         // Validate the Operation in the database
         assertIncrementedRepositoryCount(databaseSizeBeforeCreate);
         assertOperationUpdatableFieldsEquals(returnedOperation, getPersistedOperation(returnedOperation));
+        // The operation was posted on its account
+        assertThat(persistedBalance()).isEqualByComparingTo(ACCOUNT_BALANCE.add(DEFAULT_AMOUNT));
 
         insertedOperation = returnedOperation;
     }
@@ -264,6 +293,8 @@ class OperationResourceIT {
         // Validate the Operation in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
         assertPersistedOperationToMatchAllProperties(updatedOperation);
+        // Only the delta of the edit is applied to the balance
+        assertThat(persistedBalance()).isEqualByComparingTo(ACCOUNT_BALANCE.add(UPDATED_AMOUNT).subtract(DEFAULT_AMOUNT));
     }
 
     @Test
@@ -444,6 +475,8 @@ class OperationResourceIT {
 
         // Validate the database contains one less item
         assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        // Deleting reverts the operation's amount on its account
+        assertThat(persistedBalance()).isEqualByComparingTo(ACCOUNT_BALANCE.subtract(DEFAULT_AMOUNT));
     }
 
     protected long getRepositoryCount() {

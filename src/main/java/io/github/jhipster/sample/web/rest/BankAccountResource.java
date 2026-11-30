@@ -2,6 +2,7 @@ package io.github.jhipster.sample.web.rest;
 
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
+import io.github.jhipster.sample.service.BankAccountService;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -10,7 +11,6 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,8 +37,11 @@ public class BankAccountResource {
 
     private final BankAccountRepository bankAccountRepository;
 
-    public BankAccountResource(BankAccountRepository bankAccountRepository) {
+    private final BankAccountService bankAccountService;
+
+    public BankAccountResource(BankAccountRepository bankAccountRepository, BankAccountService bankAccountService) {
         this.bankAccountRepository = bankAccountRepository;
+        this.bankAccountService = bankAccountService;
     }
 
     /**
@@ -54,7 +57,7 @@ public class BankAccountResource {
         if (bankAccount.getId() != null) {
             throw new BadRequestAlertException("A new bankAccount cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        bankAccount = bankAccountRepository.save(bankAccount);
+        bankAccount = bankAccountService.create(bankAccount);
         return ResponseEntity.created(new URI("/api/bank-accounts/" + bankAccount.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, bankAccount.getId().toString()))
             .body(bankAccount);
@@ -87,7 +90,7 @@ public class BankAccountResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        bankAccount = bankAccountRepository.save(bankAccount);
+        bankAccount = bankAccountService.update(bankAccount);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, bankAccount.getId().toString()))
             .body(bankAccount);
@@ -121,16 +124,7 @@ public class BankAccountResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<BankAccount> result = bankAccountRepository
-            .findById(bankAccount.getId())
-            .map(existingBankAccount -> {
-                updateIfPresent(existingBankAccount::setName, bankAccount.getName());
-                updateIfPresent(existingBankAccount::setBalance, bankAccount.getBalance());
-                updateIfPresent(existingBankAccount::setOverdraftLimit, bankAccount.getOverdraftLimit());
-
-                return existingBankAccount;
-            })
-            .map(bankAccountRepository::save);
+        Optional<BankAccount> result = Optional.of(bankAccountService.partialUpdate(bankAccount));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -149,11 +143,7 @@ public class BankAccountResource {
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
     ) {
         LOG.debug("REST request to get all BankAccounts");
-        if (eagerload) {
-            return bankAccountRepository.findAllWithEagerRelationships();
-        } else {
-            return bankAccountRepository.findAll();
-        }
+        return bankAccountService.findAll(eagerload);
     }
 
     /**
@@ -165,7 +155,7 @@ public class BankAccountResource {
     @GetMapping("/{id}")
     public ResponseEntity<BankAccount> getBankAccount(@PathVariable("id") Long id) {
         LOG.debug("REST request to get BankAccount : {}", id);
-        Optional<BankAccount> bankAccount = bankAccountRepository.findOneWithEagerRelationships(id);
+        Optional<BankAccount> bankAccount = bankAccountService.findOne(id);
         return ResponseUtil.wrapOrNotFound(bankAccount);
     }
 
@@ -178,15 +168,9 @@ public class BankAccountResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBankAccount(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete BankAccount : {}", id);
-        bankAccountRepository.deleteById(id);
+        bankAccountService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-    private <T> void updateIfPresent(Consumer<T> setter, T value) {
-        if (value != null) {
-            setter.accept(value);
-        }
     }
 }
