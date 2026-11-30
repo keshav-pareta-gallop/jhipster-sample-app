@@ -115,7 +115,11 @@ export class RecurringOperation {
     modalRef.closed
       .pipe(
         filter(reason => reason === ITEM_DELETED_EVENT),
-        tap(() => this.load()),
+        // the infinite-scroll merge only appends: start from an empty list so the deleted row goes away
+        tap(() => {
+          this.reset();
+          this.load();
+        }),
       )
       .subscribe();
   }
