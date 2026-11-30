@@ -157,6 +157,10 @@ export function countPastOccurrences(
     return 0;
   }
   let limit = today.startOf('day');
+  // The warning is about a start date in the past; a schedule starting today or later back-fills nothing.
+  if (!start.isBefore(limit)) {
+    return 0;
+  }
   if (endDate) {
     const end = dayjs(endDate);
     if (end.isValid() && end.isBefore(limit)) {

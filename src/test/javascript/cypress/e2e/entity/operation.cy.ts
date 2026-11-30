@@ -9,12 +9,16 @@ import {
   entityEditButtonSelector,
   entityTableSelector,
 } from '../../support/entity';
+import { createBankAccount, deleteAccountsWithData, uniqueName } from '../../support/banking';
 
 describe('Operation e2e test', () => {
   const operationPageUrl = '/operation';
   let username: string;
   let password: string;
-  const operationSample = { date: '2015-08-05T04:37:28.949Z', amount: 1859.32 };
+  const bankAccountName = uniqueName('cy operation account');
+  // Operations must belong to a bank account (error.bankaccountrequired), so the spec owns one.
+  let bankAccount;
+  let operationSample;
 
   let operation;
 
@@ -22,6 +26,19 @@ describe('Operation e2e test', () => {
     cy.credentials().then(credentials => {
       ({ username, password } = credentials);
     });
+  });
+
+  before(() => {
+    cy.login(username, password);
+    createBankAccount(bankAccountName).then(account => {
+      bankAccount = account;
+      operationSample = { date: '2015-08-05T04:37:28.949Z', amount: 1859.32, bankAccount: { id: account.id } };
+    });
+  });
+
+  after(() => {
+    cy.login(username, password);
+    cy.then(() => deleteAccountsWithData([bankAccount?.id]));
   });
 
   beforeEach(() => {
@@ -179,6 +196,8 @@ describe('Operation e2e test', () => {
 
       cy.get(`[data-cy="amount"]`).type('4644.5');
       cy.get(`[data-cy="amount"]`).should('have.value', '4644.5');
+
+      cy.get(`[data-cy="bankAccount"]`).select(bankAccountName);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

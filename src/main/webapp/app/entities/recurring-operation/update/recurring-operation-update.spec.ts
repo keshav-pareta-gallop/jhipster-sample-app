@@ -220,6 +220,7 @@ describe('RecurringOperation Management Update Component', () => {
     it('should be 0 for a future start or missing values', () => {
       expect(countPastOccurrences('2026-12-01', 'DAILY', null, today)).toBe(0);
       expect(countPastOccurrences(null, 'DAILY', null, today)).toBe(0);
+      expect(countPastOccurrences(today.format('YYYY-MM-DD'), 'MONTHLY', null, today)).toBe(0);
       expect(countPastOccurrences('2026-11-01', null, null, today)).toBe(0);
     });
 
