@@ -2,6 +2,7 @@ package io.github.jhipster.sample.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import io.github.jhipster.sample.service.BusinessRuleException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
@@ -80,6 +81,13 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         WebRequest request
     ) {
         body = body == null ? wrapAndCustomizeProblem(ex, (NativeWebRequest) request) : body;
+        if (ex instanceof BusinessRuleException) {
+            // ErrorResponseExceptions bypass handleAnyException, so add the failure alert headers here
+            HttpHeaders withAlert = new HttpHeaders();
+            withAlert.addAll(headers);
+            withAlert.addAll(buildHeaders(ex));
+            headers = withAlert;
+        }
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
     }
 
@@ -234,6 +242,15 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     private HttpHeaders buildHeaders(Throwable err) {
+        if (err instanceof BusinessRuleException businessRuleException) {
+            return HeaderUtil.createFailureAlert(
+                applicationName,
+                true,
+                businessRuleException.getEntityName(),
+                businessRuleException.getErrorKey(),
+                businessRuleException.getDefaultMessage()
+            );
+        }
         return err instanceof BadRequestAlertException badRequestAlertException
             ? HeaderUtil.createFailureAlert(
                   applicationName,

@@ -2,6 +2,8 @@ package io.github.jhipster.sample.web.rest;
 
 import io.github.jhipster.sample.domain.Operation;
 import io.github.jhipster.sample.repository.OperationRepository;
+import io.github.jhipster.sample.service.AccountOwnershipService;
+import io.github.jhipster.sample.service.OperationPostingService;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +29,10 @@ import tech.jhipster.web.util.ResponseUtil;
 
 /**
  * REST controller for managing {@link io.github.jhipster.sample.domain.Operation}.
+ * <p>
+ * Reads are scoped to operations on the caller's bank accounts (admins see all). Every write goes through
+ * {@link OperationPostingService}, which keeps the account balance and enforces the overdraft limit.
+ * Non-admins get 404 for another user's (or a missing) operation or account.
  */
 @RestController
 @RequestMapping("/api/operations")
@@ -42,8 +48,18 @@ public class OperationResource {
 
     private final OperationRepository operationRepository;
 
-    public OperationResource(OperationRepository operationRepository) {
+    private final OperationPostingService operationPostingService;
+
+    private final AccountOwnershipService accountOwnershipService;
+
+    public OperationResource(
+        OperationRepository operationRepository,
+        OperationPostingService operationPostingService,
+        AccountOwnershipService accountOwnershipService
+    ) {
         this.operationRepository = operationRepository;
+        this.operationPostingService = operationPostingService;
+        this.accountOwnershipService = accountOwnershipService;
     }
 
     /**
@@ -59,7 +75,8 @@ public class OperationResource {
         if (operation.getId() != null) {
             throw new BadRequestAlertException("A new operation cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        operation = operationRepository.save(operation);
+        requireAccessibleAccount(operation);
+        operation = operationPostingService.post(operation);
         return ResponseEntity.created(new URI("/api/operations/" + operation.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, operation.getId().toString()))
             .body(operation);
@@ -88,11 +105,10 @@ public class OperationResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!operationRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        Operation existingOperation = requireAccessibleOperation(id);
+        requireAccessibleAccount(operation);
 
-        operation = operationRepository.save(operation);
+        operation = operationPostingService.update(existingOperation, operation);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, operation.getId().toString()))
             .body(operation);
@@ -122,20 +138,24 @@ public class OperationResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!operationRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        Operation existingOperation = requireAccessibleOperation(id);
 
-        Optional<Operation> result = operationRepository
-            .findById(operation.getId())
-            .map(existingOperation -> {
-                updateIfPresent(existingOperation::setDate, operation.getDate());
-                updateIfPresent(existingOperation::setDescription, operation.getDescription());
-                updateIfPresent(existingOperation::setAmount, operation.getAmount());
+        Optional<Operation> result = Optional.of(existingOperation)
+            .map(existing -> {
+                // the wanted state: the current values, overridden by the fields present in the patch
+                Operation desired = new Operation()
+                    .date(existing.getDate())
+                    .description(existing.getDescription())
+                    .amount(existing.getAmount())
+                    .bankAccount(existing.getBankAccount())
+                    .labels(existing.getLabels());
+                updateIfPresent(desired::setDate, operation.getDate());
+                updateIfPresent(desired::setDescription, operation.getDescription());
+                updateIfPresent(desired::setAmount, operation.getAmount());
 
-                return existingOperation;
+                return desired;
             })
-            .map(operationRepository::save);
+            .map(desired -> operationPostingService.update(existingOperation, desired));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -157,10 +177,19 @@ public class OperationResource {
     ) {
         LOG.debug("REST request to get a page of Operations");
         Page<Operation> page;
-        if (eagerload) {
-            page = operationRepository.findAllWithEagerRelationships(pageable);
+        if (accountOwnershipService.isAdmin()) {
+            if (eagerload) {
+                page = operationRepository.findAllWithEagerRelationships(pageable);
+            } else {
+                page = operationRepository.findAll(pageable);
+            }
         } else {
-            page = operationRepository.findAll(pageable);
+            String login = currentLogin();
+            if (eagerload) {
+                page = operationRepository.findAllWithEagerRelationshipsByOwnerLogin(login, pageable);
+            } else {
+                page = operationRepository.findAllByOwnerLogin(login, pageable);
+            }
         }
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
@@ -175,7 +204,9 @@ public class OperationResource {
     @GetMapping("/{id}")
     public ResponseEntity<Operation> getOperation(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Operation : {}", id);
-        Optional<Operation> operation = operationRepository.findOneWithEagerRelationships(id);
+        Optional<Operation> operation = accountOwnershipService.isAdmin()
+            ? operationRepository.findOneWithEagerRelationships(id)
+            : operationRepository.findOneWithEagerRelationshipsByIdAndOwnerLogin(id, currentLogin());
         return ResponseUtil.wrapOrNotFound(operation);
     }
 
@@ -188,10 +219,39 @@ public class OperationResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOperation(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Operation : {}", id);
-        operationRepository.deleteById(id);
+        if (accountOwnershipService.isAdmin()) {
+            operationRepository.findById(id).ifPresent(operationPostingService::delete);
+        } else {
+            operationPostingService.delete(requireAccessibleOperation(id));
+        }
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * Admins keep the generated behaviour (400 {@code idnotfound} for a missing id); for other callers a missing or
+     * foreign operation is 404, so ids of other users cannot be discovered.
+     */
+    private Operation requireAccessibleOperation(Long id) {
+        if (accountOwnershipService.isAdmin()) {
+            return operationRepository
+                .findById(id)
+                .orElseThrow(() -> new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound"));
+        }
+        return operationRepository
+            .findOneWithToOneRelationshipsByIdAndOwnerLogin(id, currentLogin())
+            .orElseThrow(AccountOwnershipService::accountNotFound);
+    }
+
+    private void requireAccessibleAccount(Operation operation) {
+        if (operation.getBankAccount() != null) {
+            operation.setBankAccount(accountOwnershipService.requireAccessible(operation.getBankAccount().getId()));
+        }
+    }
+
+    private String currentLogin() {
+        return accountOwnershipService.currentLogin().orElseThrow(AccountOwnershipService::accountNotFound);
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

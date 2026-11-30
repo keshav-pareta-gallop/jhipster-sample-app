@@ -2,6 +2,8 @@ package io.github.jhipster.sample.web.rest;
 
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
+import io.github.jhipster.sample.repository.UserRepository;
+import io.github.jhipster.sample.service.AccountOwnershipService;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -22,6 +24,9 @@ import tech.jhipster.web.util.ResponseUtil;
 
 /**
  * REST controller for managing {@link io.github.jhipster.sample.domain.BankAccount}.
+ * <p>
+ * Owner-scoped: users only see and change their own accounts, admins see all. For non-admins another user's (or a
+ * missing) account is 404, so ids of other users cannot be discovered.
  */
 @RestController
 @RequestMapping("/api/bank-accounts")
@@ -37,8 +42,18 @@ public class BankAccountResource {
 
     private final BankAccountRepository bankAccountRepository;
 
-    public BankAccountResource(BankAccountRepository bankAccountRepository) {
+    private final UserRepository userRepository;
+
+    private final AccountOwnershipService accountOwnershipService;
+
+    public BankAccountResource(
+        BankAccountRepository bankAccountRepository,
+        UserRepository userRepository,
+        AccountOwnershipService accountOwnershipService
+    ) {
         this.bankAccountRepository = bankAccountRepository;
+        this.userRepository = userRepository;
+        this.accountOwnershipService = accountOwnershipService;
     }
 
     /**
@@ -53,6 +68,10 @@ public class BankAccountResource {
         LOG.debug("REST request to save BankAccount : {}", bankAccount);
         if (bankAccount.getId() != null) {
             throw new BadRequestAlertException("A new bankAccount cannot already have an ID", ENTITY_NAME, "idexists");
+        }
+        if (!accountOwnershipService.isAdmin()) {
+            // users can only open accounts for themselves
+            bankAccount.setUser(accountOwnershipService.currentLogin().flatMap(userRepository::findOneByLogin).orElse(null));
         }
         bankAccount = bankAccountRepository.save(bankAccount);
         return ResponseEntity.created(new URI("/api/bank-accounts/" + bankAccount.getId()))
@@ -83,8 +102,10 @@ public class BankAccountResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!bankAccountRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        BankAccount existingBankAccount = requireAccessibleBankAccount(id);
+        if (!accountOwnershipService.isAdmin()) {
+            // users cannot hand their account over to someone else
+            bankAccount.setUser(existingBankAccount.getUser());
         }
 
         bankAccount = bankAccountRepository.save(bankAccount);
@@ -117,9 +138,7 @@ public class BankAccountResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!bankAccountRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+        requireAccessibleBankAccount(id);
 
         Optional<BankAccount> result = bankAccountRepository
             .findById(bankAccount.getId())
@@ -149,6 +168,12 @@ public class BankAccountResource {
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
     ) {
         LOG.debug("REST request to get all BankAccounts");
+        if (!accountOwnershipService.isAdmin()) {
+            String login = accountOwnershipService.currentLogin().orElseThrow(AccountOwnershipService::accountNotFound);
+            return eagerload
+                ? bankAccountRepository.findAllWithEagerRelationshipsByUserLogin(login)
+                : bankAccountRepository.findAllByUserLogin(login);
+        }
         if (eagerload) {
             return bankAccountRepository.findAllWithEagerRelationships();
         } else {
@@ -165,7 +190,11 @@ public class BankAccountResource {
     @GetMapping("/{id}")
     public ResponseEntity<BankAccount> getBankAccount(@PathVariable("id") Long id) {
         LOG.debug("REST request to get BankAccount : {}", id);
-        Optional<BankAccount> bankAccount = bankAccountRepository.findOneWithEagerRelationships(id);
+        Optional<BankAccount> bankAccount = accountOwnershipService.isAdmin()
+            ? bankAccountRepository.findOneWithEagerRelationships(id)
+            : accountOwnershipService
+                  .currentLogin()
+                  .flatMap(login -> bankAccountRepository.findOneWithEagerRelationshipsByIdAndUserLogin(id, login));
         return ResponseUtil.wrapOrNotFound(bankAccount);
     }
 
@@ -178,10 +207,24 @@ public class BankAccountResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBankAccount(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete BankAccount : {}", id);
+        if (!accountOwnershipService.isAdmin()) {
+            accountOwnershipService.requireAccessible(id);
+        }
         bankAccountRepository.deleteById(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * Admins keep the generated behaviour (400 {@code idnotfound} for a missing id); for other callers a missing or
+     * foreign account is 404 {@code accountnotfound}.
+     */
+    private BankAccount requireAccessibleBankAccount(Long id) {
+        if (accountOwnershipService.isAdmin() && !bankAccountRepository.existsById(id)) {
+            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        return accountOwnershipService.requireAccessible(id);
     }
 
     private <T> void updateIfPresent(Consumer<T> setter, T value) {

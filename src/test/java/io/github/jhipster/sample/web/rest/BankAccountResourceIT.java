@@ -13,6 +13,7 @@ import io.github.jhipster.sample.IntegrationTest;
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.repository.UserRepository;
+import io.github.jhipster.sample.security.AuthoritiesConstants;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,7 +40,8 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+// Runs as admin: the resource is owner-scoped and these generated tests use entities without an owner.
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class BankAccountResourceIT {
 
     private static final String DEFAULT_NAME = "AAAAAAAAAA";
