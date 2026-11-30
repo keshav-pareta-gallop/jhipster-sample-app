@@ -37,6 +37,11 @@ public class BankAccount implements Serializable {
     @Column(name = "balance", precision = 21, scale = 2, nullable = false)
     private BigDecimal balance;
 
+    @NotNull
+    @DecimalMin(value = "0")
+    @Column(name = "overdraft_limit", precision = 21, scale = 2, nullable = false)
+    private BigDecimal overdraftLimit = BigDecimal.ZERO;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
@@ -84,6 +89,19 @@ public class BankAccount implements Serializable {
 
     public void setBalance(BigDecimal balance) {
         this.balance = balance;
+    }
+
+    public BigDecimal getOverdraftLimit() {
+        return this.overdraftLimit;
+    }
+
+    public BankAccount overdraftLimit(BigDecimal overdraftLimit) {
+        this.setOverdraftLimit(overdraftLimit);
+        return this;
+    }
+
+    public void setOverdraftLimit(BigDecimal overdraftLimit) {
+        this.overdraftLimit = overdraftLimit;
     }
 
     public User getUser() {
@@ -156,6 +174,7 @@ public class BankAccount implements Serializable {
             "id=" + getId() +
             ", name='" + getName() + "'" +
             ", balance=" + getBalance() +
+            ", overdraftLimit=" + getOverdraftLimit() +
             "}";
     }
 }

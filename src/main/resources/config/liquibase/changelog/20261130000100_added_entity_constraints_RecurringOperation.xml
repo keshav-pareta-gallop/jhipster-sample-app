@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity RecurringOperation.
+    -->
+    <changeSet id="20261130000100-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="bank_account_id"
+                                 baseTableName="recurring_operation"
+                                 constraintName="fk_recurring_operation__bank_account_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="bank_account"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="recurring_operation_id"
+                                 baseTableName="rel_recurring_operation__label"
+                                 constraintName="fk_rel_recurring_operation__label__recurring_operation_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="recurring_operation"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="label_id"
+                                 baseTableName="rel_recurring_operation__label"
+                                 constraintName="fk_rel_recurring_operation__label__label_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="label"
+                                 />
+        <rollback>
+            <dropForeignKeyConstraint baseTableName="rel_recurring_operation__label" constraintName="fk_rel_recurring_operation__label__label_id"/>
+            <dropForeignKeyConstraint baseTableName="rel_recurring_operation__label" constraintName="fk_rel_recurring_operation__label__recurring_operation_id"/>
+            <dropForeignKeyConstraint baseTableName="recurring_operation" constraintName="fk_recurring_operation__bank_account_id"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

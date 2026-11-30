@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the recurring source, schedule period, transfer pairing and import hash to the entity Operation.
+    -->
+    <changeSet id="20261130000300-1" author="jhipster">
+        <addColumn tableName="operation">
+            <column name="recurring_operation_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+            <column name="period_date" type="date">
+                <constraints nullable="true" />
+            </column>
+            <column name="transfer_ref" type="varchar(36)">
+                <constraints nullable="true" />
+            </column>
+            <column name="import_hash" type="varchar(64)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="operation" columnName="import_hash"/>
+            <dropColumn tableName="operation" columnName="transfer_ref"/>
+            <dropColumn tableName="operation" columnName="period_date"/>
+            <dropColumn tableName="operation" columnName="recurring_operation_id"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261130000300-2" author="jhipster">
+        <addForeignKeyConstraint baseColumnNames="recurring_operation_id"
+                                 baseTableName="operation"
+                                 constraintName="fk_operation__recurring_operation_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="recurring_operation"
+                                 onDelete="SET NULL"
+                                 />
+        <!-- Exactly-once posting per schedule period; NULLs (manual operations) are allowed many times. -->
+        <addUniqueConstraint tableName="operation"
+                             columnNames="recurring_operation_id, period_date"
+                             constraintName="ux_operation_recurring_period"/>
+        <createIndex indexName="idx_operation__transfer_ref" tableName="operation">
+            <column name="transfer_ref"/>
+        </createIndex>
+        <createIndex indexName="idx_operation__import_hash" tableName="operation">
+            <column name="import_hash"/>
+        </createIndex>
+        <rollback>
+            <dropIndex tableName="operation" indexName="idx_operation__import_hash"/>
+            <dropIndex tableName="operation" indexName="idx_operation__transfer_ref"/>
+            <dropUniqueConstraint tableName="operation" constraintName="ux_operation_recurring_period"/>
+            <dropForeignKeyConstraint baseTableName="operation" constraintName="fk_operation__recurring_operation_id"/>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity RecurringOperation.
+    -->
+    <changeSet id="20261130000100-1" author="jhipster">
+        <createTable tableName="recurring_operation">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="amount" type="decimal(21,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="description" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+            <column name="frequency" type="varchar(255)">
+                <constraints nullable="false" />
+            </column>
+            <column name="start_date" type="date">
+                <constraints nullable="false" />
+            </column>
+            <column name="end_date" type="date">
+                <constraints nullable="true" />
+            </column>
+            <column name="next_run_date" type="date">
+                <constraints nullable="false" />
+            </column>
+            <column name="active" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false" />
+            </column>
+            <column name="bank_account_id" type="bigint">
+                <constraints nullable="false" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+        <createIndex indexName="idx_recurring_operation__active_next_run" tableName="recurring_operation">
+            <column name="active"/>
+            <column name="next_run_date"/>
+        </createIndex>
+        <rollback>
+            <dropTable tableName="recurring_operation"/>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="20261130000100-1-relations" author="jhipster">
+
+        <createTable tableName="rel_recurring_operation__label">
+            <column name="label_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recurring_operation_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="recurring_operation_id, label_id" tableName="rel_recurring_operation__label"/>
+        <rollback>
+            <dropTable tableName="rel_recurring_operation__label"/>
+        </rollback>
+    </changeSet>
+
+    <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
+</databaseChangeLog>
