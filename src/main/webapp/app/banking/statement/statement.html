@@ -1,0 +1,187 @@
+<div>
+  <h2 id="statement-heading" class="d-flex align-items-center flex-wrap gap-2" data-cy="statementHeading">
+    <span><fa-icon icon="file-invoice-dollar" /> <span jhiTranslate="banking.statement.heading">Statement</span></span>
+
+    <div class="ms-auto d-flex gap-2 align-items-center">
+      <label class="visually-hidden" for="statement_account" jhiTranslate="banking.account">Bank account</label>
+      <select
+        id="statement_account"
+        class="form-select form-select-sm w-auto"
+        data-cy="statementAccount"
+        [ngModel]="accountId()"
+        (ngModelChange)="selectAccount($event)"
+      >
+        @for (account of accounts(); track account.id) {
+          <option [ngValue]="account.id">{{ account.name }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-cy="statementPrev"
+        (click)="previousMonth()"
+        [attr.aria-label]="'previous month'"
+      >
+        <fa-icon icon="chevron-left" />
+      </button>
+      <label class="visually-hidden" for="statement_month" jhiTranslate="banking.statement.month">Month</label>
+      <input
+        type="month"
+        id="statement_month"
+        class="form-control form-control-sm w-auto"
+        data-cy="statementMonth"
+        [ngModel]="month()"
+        (ngModelChange)="selectMonth($event)"
+      />
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        data-cy="statementNext"
+        (click)="nextMonth()"
+        [attr.aria-label]="'next month'"
+      >
+        <fa-icon icon="chevron-right" />
+      </button>
+      <button
+        type="button"
+        class="btn btn-success btn-sm"
+        data-cy="exportCsv"
+        (click)="exportCsv()"
+        [disabled]="accountId() === null || isExporting()"
+      >
+        <fa-icon icon="file-csv" /> <span jhiTranslate="banking.statement.exportCsv">Export CSV</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  @if (accounts().length === 0 && !isLoading()) {
+    <div class="alert alert-warning" jhiTranslate="banking.noAccount">You have no bank account yet.</div>
+  }
+
+  @if (statement(); as st) {
+    <div class="row g-3 mb-3">
+      <div class="col-md-3">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="text-muted small"><span jhiTranslate="banking.statement.opening">Opening balance</span> · {{ st.month }}</div>
+            <div class="value" [class.amount-neg]="st.openingBalance < 0" data-cy="statementOpening">
+              {{ st.openingBalance | number: '1.2-2' }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="banking.statement.credits">Credits</div>
+            <div class="value amount-pos" data-cy="statementCredits">+{{ st.totalCredits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="banking.statement.debits">Debits</div>
+            <div class="value amount-neg" data-cy="statementDebits">{{ st.totalDebits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card summary-card">
+          <div class="card-body">
+            <div class="text-muted small"><span jhiTranslate="banking.statement.closing">Closing balance</span> · {{ st.month }}</div>
+            <div class="value" [class.amount-neg]="st.closingBalance < 0" data-cy="statementClosing">
+              {{ st.closingBalance | number: '1.2-2' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header fw-semibold" jhiTranslate="banking.statement.perLabel">Totals per label</div>
+          <div class="card-body" data-cy="labelBreakdown">
+            @for (row of labelRows(); track row.label) {
+              <div class="mb-2" data-cy="labelBreakdownRow">
+                <div class="d-flex justify-content-between small">
+                  <span>{{ row.label }}</span>
+                  <span [class]="row.net < 0 ? 'amount-neg' : 'amount-pos'"
+                    >{{ row.net < 0 ? '' : '+' }}{{ row.net | number: '1.2-2' }}</span
+                  >
+                </div>
+                <div class="label-bar" role="presentation">
+                  <span [style.width.%]="row.width" [style.background]="row.net < 0 ? '#dc3545' : '#198754'"></span>
+                </div>
+              </div>
+            } @empty {
+              <div class="text-muted small" jhiTranslate="banking.statement.noOperations">No operations found for this month.</div>
+            }
+          </div>
+          <div class="card-footer small text-muted" jhiTranslate="banking.statement.labelNote">
+            Operations with several labels count toward each label.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle" aria-describedby="statement-heading" data-cy="statementOperations">
+            <thead>
+              <tr>
+                <th scope="col" jhiTranslate="banking.statement.date">Date</th>
+                <th scope="col" jhiTranslate="banking.statement.description">Description</th>
+                <th scope="col" jhiTranslate="banking.statement.labels">Labels</th>
+                <th scope="col" jhiTranslate="banking.statement.source">Source</th>
+                <th scope="col" class="text-end" jhiTranslate="banking.statement.amount">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (operation of operations(); track operation.id) {
+                <tr data-cy="statementOperation">
+                  <td>{{ day(operation) }}</td>
+                  <td>{{ operation.description }}</td>
+                  <td>
+                    @for (label of operation.labels; track label.id) {
+                      <span class="badge bg-secondary me-1">{{ label.label }}</span>
+                    }
+                  </td>
+                  <td>
+                    @switch (source(operation)) {
+                      @case ('recurring') {
+                        <span class="badge bg-info text-dark"
+                          ><fa-icon icon="rotate" /> <span jhiTranslate="banking.statement.recurring">recurring</span></span
+                        >
+                      }
+                      @case ('transfer') {
+                        <span class="badge bg-dark"
+                          ><fa-icon icon="right-left" /> <span jhiTranslate="banking.statement.transfer">transfer</span></span
+                        >
+                      }
+                    }
+                  </td>
+                  <td class="text-end">
+                    <span [class]="operation.amount < 0 ? 'amount-neg' : 'amount-pos'"
+                      >{{ operation.amount < 0 ? '' : '+' }}{{ operation.amount | number: '1.2-2' }}</span
+                    >
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5">
+                    <div class="alert alert-warning mb-0" jhiTranslate="banking.statement.noOperations">
+                      No operations found for this month.
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>

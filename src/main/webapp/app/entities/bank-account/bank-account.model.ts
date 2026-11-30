@@ -4,6 +4,7 @@ export interface IBankAccount {
   id: number;
   name?: string | null;
   balance?: number | null;
+  overdraftLimit?: number | null;
   user?: Pick<IUser, 'id' | 'login'> | null;
 }
 

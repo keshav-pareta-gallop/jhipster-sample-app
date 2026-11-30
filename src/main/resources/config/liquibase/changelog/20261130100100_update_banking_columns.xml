@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Banking features: overdraft limit on bank accounts, link from operations to the
+        recurring operation that generated them (exactly-once per occurrence) and transfer pairing.
+    -->
+    <changeSet id="20261130100100-1" author="jhipster">
+        <addColumn tableName="bank_account">
+            <column name="overdraft_limit" type="decimal(21,2)" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261130100100-2" author="jhipster">
+        <addColumn tableName="operation">
+            <column name="recurring_operation_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+            <column name="occurrence_date" type="date">
+                <constraints nullable="true"/>
+            </column>
+            <column name="transfer_ref" type="varchar(36)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20261130100100-3" author="jhipster">
+        <addForeignKeyConstraint baseColumnNames="recurring_operation_id"
+                                 baseTableName="operation"
+                                 constraintName="fk_operation__recurring_operation_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="recurring_operation"
+                                 onDelete="SET NULL"
+                                 />
+        <addUniqueConstraint tableName="operation"
+                             columnNames="recurring_operation_id, occurrence_date"
+                             constraintName="ux_operation_recurring_occurrence"/>
+    </changeSet>
+
+    <changeSet id="20261130100100-4" author="jhipster">
+        <createIndex indexName="ix_operation_transfer_ref" tableName="operation">
+            <column name="transfer_ref"/>
+        </createIndex>
+        <createIndex indexName="ix_operation_bank_account_date" tableName="operation">
+            <column name="bank_account_id"/>
+            <column name="date"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

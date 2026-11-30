@@ -32,6 +32,31 @@
           }
         </div>
 
+        @let overdraftLimitRef = editForm.get('overdraftLimit')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_overdraftLimit" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.overdraftLimit"
+            >Overdraft Limit</label
+          >
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            class="form-control"
+            name="overdraftLimit"
+            id="field_overdraftLimit"
+            data-cy="overdraftLimit"
+            formControlName="overdraftLimit"
+            placeholder="0.00"
+          />
+          @if (overdraftLimitRef.invalid && (overdraftLimitRef.dirty || overdraftLimitRef.touched)) {
+            <div>
+              <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '0' }"
+                >This field should be at least 0.</small
+              >
+            </div>
+          }
+        </div>
+
         @let balanceRef = editForm.get('balance')!;
         <div class="mb-3">
           <label class="form-label" for="field_balance" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.balance">Balance</label>

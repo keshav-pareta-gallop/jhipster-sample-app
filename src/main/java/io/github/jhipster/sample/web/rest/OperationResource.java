@@ -2,6 +2,7 @@ package io.github.jhipster.sample.web.rest;
 
 import io.github.jhipster.sample.domain.Operation;
 import io.github.jhipster.sample.repository.OperationRepository;
+import io.github.jhipster.sample.service.OperationService;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -10,7 +11,6 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,8 +42,11 @@ public class OperationResource {
 
     private final OperationRepository operationRepository;
 
-    public OperationResource(OperationRepository operationRepository) {
+    private final OperationService operationService;
+
+    public OperationResource(OperationRepository operationRepository, OperationService operationService) {
         this.operationRepository = operationRepository;
+        this.operationService = operationService;
     }
 
     /**
@@ -59,7 +62,7 @@ public class OperationResource {
         if (operation.getId() != null) {
             throw new BadRequestAlertException("A new operation cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        operation = operationRepository.save(operation);
+        operation = operationService.create(operation);
         return ResponseEntity.created(new URI("/api/operations/" + operation.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, operation.getId().toString()))
             .body(operation);
@@ -92,7 +95,7 @@ public class OperationResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        operation = operationRepository.save(operation);
+        operation = operationService.update(operation);
         return ResponseEntity.ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, operation.getId().toString()))
             .body(operation);
@@ -126,16 +129,7 @@ public class OperationResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<Operation> result = operationRepository
-            .findById(operation.getId())
-            .map(existingOperation -> {
-                updateIfPresent(existingOperation::setDate, operation.getDate());
-                updateIfPresent(existingOperation::setDescription, operation.getDescription());
-                updateIfPresent(existingOperation::setAmount, operation.getAmount());
-
-                return existingOperation;
-            })
-            .map(operationRepository::save);
+        Optional<Operation> result = Optional.of(operationService.partialUpdate(operation));
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -156,12 +150,7 @@ public class OperationResource {
         @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
     ) {
         LOG.debug("REST request to get a page of Operations");
-        Page<Operation> page;
-        if (eagerload) {
-            page = operationRepository.findAllWithEagerRelationships(pageable);
-        } else {
-            page = operationRepository.findAll(pageable);
-        }
+        Page<Operation> page = operationService.findAll(pageable, eagerload);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -175,7 +164,7 @@ public class OperationResource {
     @GetMapping("/{id}")
     public ResponseEntity<Operation> getOperation(@PathVariable("id") Long id) {
         LOG.debug("REST request to get Operation : {}", id);
-        Optional<Operation> operation = operationRepository.findOneWithEagerRelationships(id);
+        Optional<Operation> operation = operationService.findOne(id);
         return ResponseUtil.wrapOrNotFound(operation);
     }
 
@@ -188,15 +177,9 @@ public class OperationResource {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteOperation(@PathVariable("id") Long id) {
         LOG.debug("REST request to delete Operation : {}", id);
-        operationRepository.deleteById(id);
+        operationService.delete(id);
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-    private <T> void updateIfPresent(Consumer<T> setter, T value) {
-        if (value != null) {
-            setter.accept(value);
-        }
     }
 }

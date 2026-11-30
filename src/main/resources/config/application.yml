@@ -228,3 +228,8 @@ jhipster:
 # ===================================================================
 
 # application:
+application:
+  recurring:
+    # Daily run of the recurring operations scheduler (catch-up also runs once at startup)
+    cron: '0 5 0 * * *'
+    run-on-startup: true

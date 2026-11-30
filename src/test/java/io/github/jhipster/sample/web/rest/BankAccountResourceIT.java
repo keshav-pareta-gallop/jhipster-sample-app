@@ -98,7 +98,8 @@ class BankAccountResourceIT {
 
     @BeforeEach
     void initTest() {
-        bankAccount = createEntity();
+        // Owned by the @WithMockUser user ("user"), so the ownership rules let the tests see and change it.
+        bankAccount = createEntity().user(userRepository.findOneByLogin("user").orElseThrow());
     }
 
     @AfterEach

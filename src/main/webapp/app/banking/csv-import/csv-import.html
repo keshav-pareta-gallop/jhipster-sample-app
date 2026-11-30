@@ -1,0 +1,193 @@
+<div>
+  <h2 id="import-heading" data-cy="importHeading">
+    <fa-icon icon="file-import" /> <span jhiTranslate="banking.import.heading">Import operations from CSV</span>
+  </h2>
+
+  <div class="d-flex gap-2 mb-3" aria-label="steps">
+    <span class="wizard-step" [class.on]="step() >= 1" jhiTranslate="banking.import.step1">1. Choose file</span>
+    <span class="wizard-step" [class.on]="step() >= 2" jhiTranslate="banking.import.step2">2. Preview &amp; validate</span>
+    <span class="wizard-step" [class.on]="step() >= 3" jhiTranslate="banking.import.step3">3. Done</span>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <div class="alert alert-danger" role="alert" data-cy="importError"><fa-icon icon="circle-exclamation" /> {{ message }}</div>
+  }
+
+  @switch (step()) {
+    @case (1) {
+      <div class="card">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label" for="import_account" jhiTranslate="banking.account">Bank account</label>
+              <select
+                id="import_account"
+                class="form-select"
+                data-cy="importAccount"
+                [ngModel]="accountId()"
+                (ngModelChange)="accountId.set($event)"
+              >
+                @for (account of accounts(); track account.id) {
+                  <option [ngValue]="account.id">{{ account.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-8 mb-3">
+              <label class="form-label" for="import_file" jhiTranslate="banking.import.file">CSV file</label>
+              <input
+                type="file"
+                class="form-control"
+                accept=".csv,text/csv"
+                id="import_file"
+                data-cy="importFile"
+                aria-describedby="import_file_help"
+                (change)="onFileChange($event)"
+              />
+              <div class="form-text" id="import_file_help">
+                <span jhiTranslate="banking.import.formatHint"
+                  >Header date;description;amount;labels · dates yyyy-MM-dd · labels separated by | · max 1 MB / 1 000 rows</span
+                >
+                ·
+                <a href="javascript:void(0);" (click)="downloadSample()" data-cy="importSample" jhiTranslate="banking.import.sample"
+                  >download sample</a
+                >
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-cy="importPreview"
+            [disabled]="!file() || accountId() === null || isLoading()"
+            (click)="doPreview()"
+          >
+            <fa-icon icon="magnifying-glass" /> <span jhiTranslate="banking.import.preview">Preview</span>
+          </button>
+        </div>
+      </div>
+    }
+    @case (2) {
+      @let pv = preview()!;
+      <div class="d-flex gap-3 align-items-center mb-2 flex-wrap">
+        <span class="badge bg-success fs-6" data-cy="importValidCount">
+          {{ pv.validCount }} <span jhiTranslate="banking.import.valid">valid</span>
+        </span>
+        <span class="badge bg-warning text-dark fs-6" data-cy="importDuplicateCount">
+          {{ pv.duplicateCount }} <span jhiTranslate="banking.import.duplicates">duplicates</span>
+        </span>
+        <span class="badge bg-danger fs-6" data-cy="importInvalidCount">
+          {{ pv.invalidCount }} <span jhiTranslate="banking.import.invalid">invalid</span>
+        </span>
+        <div class="form-check ms-3">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            id="import_include_duplicates"
+            data-cy="importIncludeDuplicates"
+            [ngModel]="includeDuplicates()"
+            (ngModelChange)="includeDuplicates.set($event)"
+            [disabled]="pv.duplicateCount === 0"
+          />
+          <label class="form-check-label" for="import_include_duplicates" jhiTranslate="banking.import.includeDuplicates"
+            >Include duplicates</label
+          >
+        </div>
+        <span class="ms-auto small">
+          <span jhiTranslate="banking.import.projectedBalance">Projected balance:</span>
+          <b data-cy="importProjectedBalance">{{ projectedBalance() | number: '1.2-2' }}</b>
+        </span>
+      </div>
+
+      @if (hasInvalidRows()) {
+        <div class="alert alert-danger py-2 small" data-cy="importInvalidMessage">
+          <fa-icon icon="triangle-exclamation" />
+          <span jhiTranslate="banking.import.fixInvalid"
+            >Fix the invalid rows in your file and upload it again — nothing will be saved while invalid rows remain.</span
+          >
+        </div>
+      }
+
+      <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle" data-cy="importPreviewTable" aria-describedby="import-heading">
+          <thead>
+            <tr>
+              <th scope="col" jhiTranslate="banking.import.line">Line</th>
+              <th scope="col" jhiTranslate="banking.import.status">Status</th>
+              <th scope="col" jhiTranslate="banking.statement.date">Date</th>
+              <th scope="col" jhiTranslate="banking.statement.description">Description</th>
+              <th scope="col" jhiTranslate="banking.statement.labels">Labels</th>
+              <th scope="col" class="text-end" jhiTranslate="banking.statement.amount">Amount</th>
+              <th scope="col" jhiTranslate="banking.import.issues">Issues</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.line) {
+              <tr [class.table-danger]="row.status === 'INVALID'" data-cy="importRow">
+                <td>{{ row.line }}</td>
+                <td>
+                  <span class="badge" [class]="'badge ' + badgeClass(row.status)" data-cy="importRowStatus">{{ row.status }}</span>
+                </td>
+                <td>{{ row.date }}</td>
+                <td>{{ row.description }}</td>
+                <td>{{ (row.labels ?? []).join(' | ') }}</td>
+                <td class="text-end">
+                  @if (row.amount !== null && row.amount !== undefined) {
+                    <span [class]="row.amount < 0 ? 'amount-neg' : 'amount-pos'"
+                      >{{ row.amount < 0 ? '' : '+' }}{{ row.amount | number: '1.2-2' }}</span
+                    >
+                  }
+                </td>
+                <td
+                  class="small"
+                  [class.text-danger]="row.status === 'INVALID'"
+                  [class.text-muted]="row.status !== 'INVALID'"
+                  data-cy="importRowErrors"
+                >
+                  {{ (row.errors ?? []).join('; ') }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" class="btn btn-secondary" data-cy="importBack" (click)="back()">
+        <fa-icon icon="arrow-left" /> <span jhiTranslate="entity.action.back">Back</span>
+      </button>
+      <button type="button" class="btn btn-primary ms-1" data-cy="importConfirm" [disabled]="!canConfirm()" (click)="confirm()">
+        <fa-icon icon="check" />
+        <span jhiTranslate="banking.import.confirm" [translateValues]="{ count: rowsToImport().length }"
+          >Confirm import ({{ rowsToImport().length }} rows)</span
+        >
+      </button>
+    }
+    @case (3) {
+      @let res = result()!;
+      <div class="alert alert-success" role="status" data-cy="importResult">
+        <fa-icon icon="circle-check" />
+        <span
+          jhiTranslate="banking.import.done"
+          [translateValues]="{
+            imported: res.imported,
+            account: accountName(),
+            skipped: res.skippedDuplicates,
+            balance: (res.newBalance | number: '1.2-2'),
+          }"
+          >Imported {{ res.imported }} operations into {{ accountName() }}, skipped {{ res.skippedDuplicates }} duplicate(s). New balance
+          {{ res.newBalance | number: '1.2-2' }}.</span
+        >
+      </div>
+      <a
+        class="btn btn-primary"
+        data-cy="importViewStatement"
+        [routerLink]="['/statement']"
+        [queryParams]="{ account: accountId(), month: statementMonth }"
+      >
+        <fa-icon icon="file-invoice-dollar" /> <span jhiTranslate="banking.import.viewStatement">View statement</span>
+      </a>
+      <button type="button" class="btn btn-outline-secondary ms-1" data-cy="importAgain" (click)="restart()">
+        <span jhiTranslate="banking.import.again">Import another file</span>
+      </button>
+    }
+  }
+</div>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity RecurringOperation.
+    -->
+    <changeSet id="20261130100000-1" author="jhipster">
+        <createTable tableName="recurring_operation">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="amount" type="decimal(21,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="description" type="varchar(255)">
+                <constraints nullable="false" />
+            </column>
+            <column name="frequency" type="varchar(255)">
+                <constraints nullable="false" />
+            </column>
+            <column name="start_date" type="date">
+                <constraints nullable="false" />
+            </column>
+            <column name="end_date" type="date">
+                <constraints nullable="true" />
+            </column>
+            <column name="next_run_date" type="date">
+                <constraints nullable="false" />
+            </column>
+            <column name="active" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false" />
+            </column>
+            <column name="version" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+            <column name="bank_account_id" type="bigint">
+                <constraints nullable="false" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20261130100000-1-relations" author="jhipster">
+
+        <createTable tableName="rel_recurring_operation__label">
+            <column name="label_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recurring_operation_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="recurring_operation_id, label_id" tableName="rel_recurring_operation__label"/>
+    </changeSet>
+
+    <changeSet id="20261130100000-1-indexes" author="jhipster">
+        <createIndex indexName="ix_recurring_operation_active_next_run" tableName="recurring_operation">
+            <column name="active"/>
+            <column name="next_run_date"/>
+        </createIndex>
+        <createIndex indexName="ix_recurring_operation_bank_account" tableName="recurring_operation">
+            <column name="bank_account_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
+
+    <!--
+        Load sample data (faker context only, i.e. the 'dev' profile).
+        Located in 'src/main/resources/config/liquibase/fake-data'.
+    -->
+    <changeSet id="20261130100000-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="../fake-data/recurring_operation.csv"
+                  relativeToChangelogFile="true"
+                  separator=";"
+                  tableName="recurring_operation"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="amount" type="numeric"/>
+            <column name="description" type="string"/>
+            <column name="frequency" type="string"/>
+            <column name="start_date" type="date"/>
+            <column name="end_date" type="date"/>
+            <column name="next_run_date" type="date"/>
+            <column name="active" type="boolean"/>
+            <column name="version" type="numeric"/>
+            <column name="bank_account_id" type="numeric"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+</databaseChangeLog>

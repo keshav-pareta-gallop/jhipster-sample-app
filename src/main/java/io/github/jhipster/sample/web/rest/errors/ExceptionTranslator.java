@@ -2,6 +2,9 @@ package io.github.jhipster.sample.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import io.github.jhipster.sample.service.BankingRuleException;
+import io.github.jhipster.sample.service.InsufficientFundsException;
+import io.github.jhipster.sample.service.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
@@ -25,6 +28,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -50,6 +54,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     private static final String MESSAGE_KEY = "message";
     private static final String PATH_KEY = "path";
     private static final boolean CAUSAL_CHAIN_ENABLED = false;
+    private static final String INSUFFICIENT_FUNDS_TITLE = "Insufficient funds";
 
     private static final Logger LOG = LoggerFactory.getLogger(ExceptionTranslator.class);
 
@@ -97,6 +102,29 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (
             ex instanceof io.github.jhipster.sample.service.InvalidPasswordException
         ) return (ProblemDetailWithCause) new InvalidPasswordException().getBody();
+
+        if (ex instanceof InsufficientFundsException insufficientFunds) return ProblemDetailWithCauseBuilder.instance()
+            .withStatus(HttpStatus.UNPROCESSABLE_CONTENT.value())
+            .withType(ErrorConstants.INSUFFICIENT_FUNDS_TYPE)
+            .withTitle(INSUFFICIENT_FUNDS_TITLE)
+            .withDetail(insufficientFunds.getMessage())
+            .withProperty(MESSAGE_KEY, ErrorConstants.ERR_INSUFFICIENT_FUNDS)
+            .withProperty("available", insufficientFunds.getAvailable())
+            .withProperty("overdraftLimit", insufficientFunds.getOverdraftLimit())
+            .withProperty("resultingBalance", insufficientFunds.getResultingBalance())
+            .build();
+        if (ex instanceof BankingRuleException rule) return ProblemDetailWithCauseBuilder.instance()
+            .withStatus(HttpStatus.BAD_REQUEST.value())
+            .withType(ErrorConstants.DEFAULT_TYPE)
+            .withDetail(rule.getMessage())
+            .withProperty(MESSAGE_KEY, rule.getErrorKey())
+            .build();
+        if (ex instanceof ResourceNotFoundException notFound) return ProblemDetailWithCauseBuilder.instance()
+            .withStatus(HttpStatus.NOT_FOUND.value())
+            .withDetail(notFound.getMessage())
+            .withProperty(MESSAGE_KEY, "error.http.404")
+            .withProperty("params", notFound.getEntityName())
+            .build();
 
         if (
             ex instanceof ErrorResponseException exp && exp.getBody() instanceof ProblemDetailWithCause problemDetailWithCause
@@ -203,6 +231,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     private String getCustomizedTitle(Throwable err) {
+        if (err instanceof InsufficientFundsException) return INSUFFICIENT_FUNDS_TITLE;
+        if (err instanceof BankingRuleException) return err.getMessage();
         if (
             err instanceof MethodArgumentNotValidException || err instanceof ConstraintViolationException
         ) return "Method argument not valid";
@@ -224,6 +254,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof AccessDeniedException) return HttpStatus.FORBIDDEN;
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
         if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
+        if (err instanceof InsufficientAuthenticationException) return HttpStatus.UNAUTHORIZED;
         if (err instanceof ConstraintViolationException) return HttpStatus.BAD_REQUEST;
         return null;
     }

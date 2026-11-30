@@ -22,6 +22,7 @@ describe('BankAccount Form Service', () => {
             id: expect.any(Object),
             name: expect.any(Object),
             balance: expect.any(Object),
+            overdraftLimit: expect.any(Object),
             user: expect.any(Object),
           }),
         );
@@ -35,6 +36,7 @@ describe('BankAccount Form Service', () => {
             id: expect.any(Object),
             name: expect.any(Object),
             balance: expect.any(Object),
+            overdraftLimit: expect.any(Object),
             user: expect.any(Object),
           }),
         );

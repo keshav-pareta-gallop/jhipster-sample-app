@@ -1,0 +1,244 @@
+<div class="d-flex justify-content-center">
+  <div class="col-lg-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-recurring-operation-heading"
+        data-cy="RecurringOperationCreateUpdateHeading"
+        jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.home.createOrEditLabel"
+      >
+        Create or edit a Recurring Operation
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let bankAccountRef = editForm.get('bankAccount')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_bankAccount" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.bankAccount"
+            >Bank Account</label
+          >
+          <select
+            class="form-select"
+            id="field_bankAccount"
+            data-cy="bankAccount"
+            name="bankAccount"
+            formControlName="bankAccount"
+            [compareWith]="compareBankAccount"
+            aria-describedby="field_bankAccount_error"
+          >
+            <option [ngValue]="null"></option>
+            @for (bankAccountOption of bankAccountsSharedCollection(); track $index) {
+              <option [ngValue]="bankAccountOption">{{ bankAccountOption.name }}</option>
+            }
+          </select>
+          @if (bankAccountRef.invalid && (bankAccountRef.dirty || bankAccountRef.touched)) {
+            <div id="field_bankAccount_error">
+              @if (bankAccountRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="row">
+          @let amountRef = editForm.get('amount')!;
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="field_amount" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.amount"
+              >Amount</label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control"
+              name="amount"
+              id="field_amount"
+              data-cy="amount"
+              formControlName="amount"
+              placeholder="-950.00"
+              aria-describedby="field_amount_help field_amount_error"
+            />
+            <div class="form-text" id="field_amount_help" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.amountHelp">
+              Negative = debit, positive = credit.
+            </div>
+            @if (amountRef.invalid && (amountRef.dirty || amountRef.touched)) {
+              <div id="field_amount_error">
+                @if (amountRef.errors?.required) {
+                  <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+                }
+                @if (amountRef.errors?.nonZero || amountRef.errors?.decimals || amountRef.errors?.number) {
+                  <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.validation.amount"
+                    >Amount must be non-zero with at most 2 decimals.</small
+                  >
+                }
+              </div>
+            }
+          </div>
+
+          @let descriptionRef = editForm.get('description')!;
+          <div class="col-md-8 mb-3">
+            <label class="form-label" for="field_description" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.description"
+              >Description</label
+            >
+            <input
+              type="text"
+              class="form-control"
+              name="description"
+              id="field_description"
+              data-cy="description"
+              formControlName="description"
+              maxlength="255"
+              placeholder="Rent"
+              aria-describedby="field_description_error"
+            />
+            @if (descriptionRef.invalid && (descriptionRef.dirty || descriptionRef.touched)) {
+              <div id="field_description_error">
+                @if (descriptionRef.errors?.required) {
+                  <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+                }
+                @if (descriptionRef.errors?.maxlength) {
+                  <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '255' }"
+                    >This field cannot be longer than 255 characters.</small
+                  >
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="field_frequency" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.frequency"
+              >Frequency</label
+            >
+            <select class="form-select" name="frequency" formControlName="frequency" id="field_frequency" data-cy="frequency">
+              <option [ngValue]="null">{{ 'jhipsterSampleApplicationApp.Frequency.null' | translate }}</option>
+              @for (frequency of frequencyValues; track $index) {
+                <option [value]="frequency">{{ 'jhipsterSampleApplicationApp.Frequency.' + frequency | translate }}</option>
+              }
+            </select>
+            @if (editForm.get('frequency')!.invalid && (editForm.get('frequency')!.dirty || editForm.get('frequency')!.touched)) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+
+          @let startDateRef = editForm.get('startDate')!;
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="field_startDate" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.startDate"
+              >Start Date</label
+            >
+            <input
+              id="field_startDate"
+              data-cy="startDate"
+              type="date"
+              class="form-control"
+              name="startDate"
+              formControlName="startDate"
+              aria-describedby="field_startDate_error"
+            />
+            @if (startDateRef.invalid && (startDateRef.dirty || startDateRef.touched)) {
+              <div id="field_startDate_error">
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="field_endDate"
+              ><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.endDate">End Date</span>
+              <small class="text-muted" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.optional">(optional)</small></label
+            >
+            <input
+              id="field_endDate"
+              data-cy="endDate"
+              type="date"
+              class="form-control"
+              name="endDate"
+              formControlName="endDate"
+              aria-describedby="field_endDate_error"
+            />
+            @if (editForm.errors?.dateRange) {
+              <div id="field_endDate_error">
+                <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.validation.dateRange"
+                  >End date must be on or after start date.</small
+                >
+              </div>
+            }
+          </div>
+        </div>
+
+        @let past = pastOccurrences();
+        @if (past > 0) {
+          <div class="alert alert-warning py-2 small" data-cy="pastOccurrencesWarning">
+            <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.pastWarning" [translateValues]="{ count: past }"
+              >Start date is in the past: {{ past }} past occurrence(s) will be posted on the next run.</span
+            >
+          </div>
+        }
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_nextRunDate" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.nextRunDate"
+              >Next Run Date</label
+            >
+            <input
+              id="field_nextRunDate"
+              data-cy="nextRunDate"
+              type="date"
+              class="form-control"
+              name="nextRunDate"
+              formControlName="nextRunDate"
+              [readonly]="true"
+            />
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_labels" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.label">Label</label>
+          <select
+            class="form-select"
+            id="field_labels"
+            data-cy="label"
+            multiple
+            name="labels"
+            formControlName="labels"
+            [compareWith]="compareLabel"
+          >
+            @for (labelOption of labelsSharedCollection(); track $index) {
+              <option [ngValue]="labelOption">{{ labelOption.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-check mb-3">
+          <input type="checkbox" class="form-check-input" name="active" id="field_active" data-cy="active" formControlName="active" />
+          <label class="form-check-label" for="field_active" jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.active"
+            >Active</label
+          >
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

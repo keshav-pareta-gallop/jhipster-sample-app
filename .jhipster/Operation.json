@@ -9,7 +9,9 @@
       "fieldId": 1,
       "fieldName": "date",
       "fieldType": "Instant",
-      "fieldValidateRules": ["required"]
+      "fieldValidateRules": [
+        "required"
+      ]
     },
     {
       "fieldId": 2,
@@ -20,7 +22,23 @@
       "fieldId": 3,
       "fieldName": "amount",
       "fieldType": "BigDecimal",
-      "fieldValidateRules": ["required"]
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldId": 4,
+      "fieldName": "occurrenceDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldId": 5,
+      "fieldName": "transferRef",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "maxlength"
+      ],
+      "fieldValidateRulesMaxlength": "36"
     }
   ],
   "name": "Operation",
@@ -42,6 +60,14 @@
       "relationshipName": "label",
       "relationshipSide": "left",
       "relationshipType": "many-to-many"
+    },
+    {
+      "otherEntityField": "description",
+      "otherEntityName": "recurringOperation",
+      "relationshipId": 3,
+      "relationshipName": "recurringOperation",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
     }
   ],
   "searchEngine": "no"

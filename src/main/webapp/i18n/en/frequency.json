@@ -1,0 +1,10 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "Frequency": {
+      "null": "",
+      "DAILY": "DAILY",
+      "WEEKLY": "WEEKLY",
+      "MONTHLY": "MONTHLY"
+    }
+  }
+}

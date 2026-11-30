@@ -91,6 +91,10 @@ jhipster:
 # ===================================================================
 
 # application:
+application:
+  recurring:
+    # Tests call RecurringOperationScheduler.runDue(...) directly with a pinned date
+    run-on-startup: false
 management:
   health:
     mail:

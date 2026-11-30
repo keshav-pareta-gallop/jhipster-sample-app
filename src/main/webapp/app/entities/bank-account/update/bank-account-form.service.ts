@@ -20,6 +20,7 @@ type BankAccountFormGroupContent = {
   id: FormControl<IBankAccount['id'] | NewBankAccount['id']>;
   name: FormControl<IBankAccount['name']>;
   balance: FormControl<IBankAccount['balance']>;
+  overdraftLimit: FormControl<IBankAccount['overdraftLimit']>;
   user: FormControl<IBankAccount['user']>;
 };
 
@@ -46,6 +47,9 @@ export class BankAccountFormService {
       }),
       balance: new FormControl(bankAccountRawValue.balance, {
         validators: [Validators.required],
+      }),
+      overdraftLimit: new FormControl(bankAccountRawValue.overdraftLimit, {
+        validators: [Validators.min(0)],
       }),
       user: new FormControl(bankAccountRawValue.user),
     });
