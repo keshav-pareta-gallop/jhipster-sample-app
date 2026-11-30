@@ -23,7 +23,7 @@
     "enableSocialSignIn": false,
     "enableSwaggerCodegen": false,
     "enableTranslation": true,
-    "entities": ["BankAccount", "Label", "Operation"],
+    "entities": ["BankAccount", "Label", "Operation", "Budget"],
     "entitySuffix": "",
     "hibernateCache": "ehcache",
     "jhiPrefix": "jhi",
