@@ -140,6 +140,11 @@
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
     "idnotfound": "ID cannot be found",
+    "budgetexists": "A budget already exists for this label and month",
+    "monthinvalid": "Use the format YYYY-MM.",
+    "limitinvalid": "Limit must be greater than 0.",
+    "labelinvalid": "A label is required.",
+    "userinvalid": "This user does not exist.",
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
