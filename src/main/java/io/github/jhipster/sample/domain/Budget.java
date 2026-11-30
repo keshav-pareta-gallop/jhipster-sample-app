@@ -1,6 +1,7 @@
 package io.github.jhipster.sample.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
@@ -47,6 +48,7 @@ public class Budget implements Serializable {
     private Label label;
 
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIncludeProperties({ "id", "login" })
     private User user;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here

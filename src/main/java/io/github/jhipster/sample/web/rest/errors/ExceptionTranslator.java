@@ -2,11 +2,13 @@ package io.github.jhipster.sample.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import io.github.jhipster.sample.service.BudgetValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.apache.commons.lang3.StringUtils;
@@ -18,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -50,6 +53,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     private static final String MESSAGE_KEY = "message";
     private static final String PATH_KEY = "path";
     private static final boolean CAUSAL_CHAIN_ENABLED = false;
+    private static final String BUDGET_UNIQUE_CONSTRAINT = "ux_budget__user_label_month";
+    private static final String BUDGET_ENTITY_NAME = "budget";
 
     private static final Logger LOG = LoggerFactory.getLogger(ExceptionTranslator.class);
 
@@ -63,10 +68,38 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler
-    public ResponseEntity<Object> handleAnyException(Throwable ex, NativeWebRequest request) {
-        LOG.debug("Converting Exception to Problem Details:", ex);
+    public ResponseEntity<Object> handleAnyException(Throwable throwable, NativeWebRequest request) {
+        LOG.debug("Converting Exception to Problem Details:", throwable);
+        Throwable ex = translateBudgetError(throwable);
         ProblemDetailWithCause pdCause = wrapAndCustomizeProblem(ex, request);
         return handleExceptionInternal((Exception) ex, pdCause, buildHeaders(ex), HttpStatusCode.valueOf(pdCause.getStatus()), request);
+    }
+
+    /**
+     * Budget business-rule errors, and a violation of the budget unique constraint (concurrent creates),
+     * become a 400 {@link BadRequestAlertException} with key {@code budgetexists} or the service's key.
+     */
+    private Throwable translateBudgetError(Throwable ex) {
+        if (ex instanceof BudgetValidationException bve) {
+            return new BadRequestAlertException(bve.getMessage(), BUDGET_ENTITY_NAME, bve.getErrorKey());
+        }
+        if (ex instanceof DataIntegrityViolationException && mentionsBudgetUniqueConstraint(ex)) {
+            return new BadRequestAlertException(
+                BudgetValidationException.BUDGET_EXISTS_MESSAGE,
+                BUDGET_ENTITY_NAME,
+                BudgetValidationException.BUDGET_EXISTS_KEY
+            );
+        }
+        return ex;
+    }
+
+    private static boolean mentionsBudgetUniqueConstraint(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause() == t ? null : t.getCause()) {
+            if (t.getMessage() != null && t.getMessage().toLowerCase(Locale.ROOT).contains(BUDGET_UNIQUE_CONSTRAINT)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @SuppressWarnings("java:S2638")
