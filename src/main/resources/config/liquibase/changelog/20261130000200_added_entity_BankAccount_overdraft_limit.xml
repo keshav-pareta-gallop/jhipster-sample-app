@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the overdraftLimit field to the entity BankAccount. Existing rows get 0.
+    -->
+    <changeSet id="20261130000200-1" author="jhipster">
+        <addColumn tableName="bank_account">
+            <column name="overdraft_limit" type="decimal(21,2)" defaultValueNumeric="0">
+                <constraints nullable="false" />
+            </column>
+        </addColumn>
+        <rollback>
+            <dropColumn tableName="bank_account" columnName="overdraft_limit"/>
+        </rollback>
+    </changeSet>
+
+    <!--
+        Reload the sample bank accounts generated with Faker.js now that overdraft_limit exists
+        (the original load changeset skips that column).
+    -->
+    <changeSet id="20261130000200-1-data" author="jhipster" context="faker">
+        <loadUpdateData
+                  file="../fake-data/bank_account.csv"
+                  relativeToChangelogFile="true"
+                  separator=";"
+                  tableName="bank_account"
+                  primaryKey="id"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="name" type="string"/>
+            <column name="balance" type="numeric"/>
+            <column name="overdraft_limit" type="numeric"/>
+        </loadUpdateData>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

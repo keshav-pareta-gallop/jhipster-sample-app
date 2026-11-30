@@ -90,7 +90,10 @@ jhipster:
 # https://www.jhipster.tech/common-application-properties/
 # ===================================================================
 
-# application:
+application:
+  recurring:
+    # tests call RecurringOperationService.runDue directly
+    cron: '-'
 management:
   health:
     mail:

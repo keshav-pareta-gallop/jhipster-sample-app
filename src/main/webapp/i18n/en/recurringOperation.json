@@ -1,0 +1,37 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "recurringOperation": {
+      "home": {
+        "title": "Recurring Operations",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Recurring Operation",
+        "createOrEditLabel": "Create or edit a Recurring Operation",
+        "notFound": "No Recurring Operations found"
+      },
+      "created": "A new Recurring Operation is created with identifier {{ param }}",
+      "updated": "A Recurring Operation is updated with identifier {{ param }}",
+      "deleted": "A Recurring Operation is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Recurring Operation {{ id }}? Operations it already posted are kept."
+      },
+      "detail": {
+        "title": "Recurring Operation"
+      },
+      "help": {
+        "amount": "Negative = debit",
+        "optional": "(optional)"
+      },
+      "pastStartWarning": "Start date is in the past — missed periods will be posted on the next scheduler run.",
+      "id": "ID",
+      "amount": "Amount",
+      "description": "Description",
+      "frequency": "Frequency",
+      "startDate": "Start",
+      "endDate": "End",
+      "nextRunDate": "Next run",
+      "active": "Active",
+      "bankAccount": "Bank Account",
+      "label": "Labels"
+    }
+  }
+}

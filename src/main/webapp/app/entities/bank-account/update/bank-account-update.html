@@ -48,6 +48,40 @@
           }
         </div>
 
+        @let overdraftLimitRef = editForm.get('overdraftLimit')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_overdraftLimit" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.overdraftLimit"
+            >Overdraft limit</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="overdraftLimit"
+            id="field_overdraftLimit"
+            data-cy="overdraftLimit"
+            formControlName="overdraftLimit"
+            min="0"
+          />
+          <div class="form-text" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.help.overdraftLimit">
+            How far below zero the balance may go (0 = no overdraft).
+          </div>
+          @if (overdraftLimitRef.invalid && (overdraftLimitRef.dirty || overdraftLimitRef.touched)) {
+            <div>
+              @if (overdraftLimitRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (overdraftLimitRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '0' }"
+                  >This field should be at least 0.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!overdraftLimitRef.errors?.number" jhiTranslate="entity.validation.number"
+                >This field should be a number.</small
+              >
+            </div>
+          }
+        </div>
+
         <div class="mb-3">
           <label class="form-label" for="field_user" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.user">User</label>
           <select class="form-select" id="field_user" data-cy="user" name="user" formControlName="user" [compareWith]="compareUser">

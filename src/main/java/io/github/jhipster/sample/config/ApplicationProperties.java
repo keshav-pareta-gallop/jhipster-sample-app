@@ -13,10 +13,16 @@ public class ApplicationProperties {
 
     private final Liquibase liquibase = new Liquibase();
 
+    private final Recurring recurring = new Recurring();
+
     // jhipster-needle-application-properties-property
 
     public Liquibase getLiquibase() {
         return liquibase;
+    }
+
+    public Recurring getRecurring() {
+        return recurring;
     }
 
     // jhipster-needle-application-properties-property-getter
@@ -31,6 +37,25 @@ public class ApplicationProperties {
 
         public void setAsyncStart(Boolean asyncStart) {
             this.asyncStart = asyncStart;
+        }
+    }
+
+    /**
+     * Scheduling of recurring operations.
+     */
+    public static class Recurring {
+
+        /**
+         * Spring cron expression of the job that posts due recurring operations; {@code -} disables it.
+         */
+        private String cron = "0 5 0 * * *";
+
+        public String getCron() {
+            return cron;
+        }
+
+        public void setCron(String cron) {
+            this.cron = cron;
         }
     }
 

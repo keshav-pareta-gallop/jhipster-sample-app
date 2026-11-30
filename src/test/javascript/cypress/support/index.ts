@@ -18,6 +18,7 @@ import './commands';
 import './navbar';
 import './entity';
 import './management';
+import './banking';
 import installLogsCollector from 'cypress-terminal-report/src/installLogsCollector';
 
 installLogsCollector();

@@ -9,12 +9,16 @@ import {
   entityEditButtonSelector,
   entityTableSelector,
 } from '../../support/entity';
+import { BankAccountRef } from '../../support/banking';
 
 describe('Operation e2e test', () => {
   const operationPageUrl = '/operation';
   let username: string;
   let password: string;
   const operationSample = { date: '2015-08-05T04:37:28.949Z', amount: 1859.32 };
+  // users only see operations on their own accounts, so the operations of this spec go on an account of the test user
+  const accountName = `E2E operation ${Date.now()}`;
+  let account: BankAccountRef;
 
   let operation;
 
@@ -22,6 +26,11 @@ describe('Operation e2e test', () => {
     cy.credentials().then(credentials => {
       ({ username, password } = credentials);
     });
+  });
+
+  before(() => {
+    cy.login(username, password);
+    cy.createBankAccount(accountName, 10000).then(created => (account = created));
   });
 
   beforeEach(() => {
@@ -42,6 +51,13 @@ describe('Operation e2e test', () => {
       }).then(() => {
         operation = undefined;
       });
+    }
+  });
+
+  after(() => {
+    cy.login(username, password);
+    if (account) {
+      cy.deleteBankAccountCascade(account.id);
     }
   });
 
@@ -89,7 +105,7 @@ describe('Operation e2e test', () => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/operations',
-          body: operationSample,
+          body: { ...operationSample, bankAccount: { id: account.id } },
         }).then(({ body }) => {
           operation = body;
 
@@ -179,6 +195,8 @@ describe('Operation e2e test', () => {
 
       cy.get(`[data-cy="amount"]`).type('4644.5');
       cy.get(`[data-cy="amount"]`).should('have.value', '4644.5');
+
+      cy.get(`[data-cy="bankAccount"]`).select(accountName);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

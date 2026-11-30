@@ -1,6 +1,7 @@
 package io.github.jhipster.sample.repository;
 
 import io.github.jhipster.sample.domain.BankAccount;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -40,4 +41,27 @@ public interface BankAccountRepository extends JpaRepository<BankAccount, Long> 
 
     @Query("select bankAccount from BankAccount bankAccount left join fetch bankAccount.user where bankAccount.id =:id")
     Optional<BankAccount> findOneWithToOneRelationships(@Param("id") Long id);
+
+    /**
+     * Loads the account with a {@code PESSIMISTIC_WRITE} lock ({@code SELECT ... FOR UPDATE}) so balance changes are serialised.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select bankAccount from BankAccount bankAccount where bankAccount.id = :id")
+    Optional<BankAccount> findByIdForUpdate(@Param("id") Long id);
+
+    // Owner-scoped queries: accounts whose user has the given login.
+
+    @Query("select bankAccount from BankAccount bankAccount join fetch bankAccount.user user where user.login = :login")
+    List<BankAccount> findAllWithEagerRelationshipsByUserLogin(@Param("login") String login);
+
+    @Query("select bankAccount from BankAccount bankAccount where bankAccount.user.login = :login")
+    List<BankAccount> findAllByUserLogin(@Param("login") String login);
+
+    @Query(
+        "select bankAccount from BankAccount bankAccount join fetch bankAccount.user user where bankAccount.id = :id and user.login = :login"
+    )
+    Optional<BankAccount> findOneWithEagerRelationshipsByIdAndUserLogin(@Param("id") Long id, @Param("login") String login);
+
+    @Query("select bankAccount from BankAccount bankAccount where bankAccount.id = :id and bankAccount.user.login = :login")
+    Optional<BankAccount> findByIdAndUserLogin(@Param("id") Long id, @Param("login") String login);
 }

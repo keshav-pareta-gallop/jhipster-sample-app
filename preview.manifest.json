@@ -1,0 +1,28 @@
+{
+  "services": {
+    "backend": {
+      "cwd": ".",
+      "cmd": "./mvnw",
+      "args": ["-ntp", "-Pdev", "spring-boot:run", "-Dspring-boot.run.arguments=--server.port=8080"],
+      "port": 8080,
+      "healthCheck": {
+        "path": "/management/health",
+        "timeoutSeconds": 300
+      }
+    },
+    "frontend": {
+      "cwd": ".",
+      "cmd": "sh",
+      "args": ["-c", "(test -d node_modules || npm install) && npx ng serve --port 3000 --host 0.0.0.0 --proxy-config proxy.config.mjs"],
+      "port": 3000,
+      "healthCheck": {
+        "path": "/",
+        "timeoutSeconds": 300
+      }
+    }
+  },
+  "routes": [
+    { "path": "/api", "service": "backend", "stripPrefix": false },
+    { "path": "/", "service": "frontend" }
+  ]
+}

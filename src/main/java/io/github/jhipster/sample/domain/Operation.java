@@ -1,12 +1,16 @@
 package io.github.jhipster.sample.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIncludeProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 import org.hibernate.annotations.Cache;
@@ -54,6 +58,37 @@ public class Operation implements Serializable {
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "operations" }, allowSetters = true)
     private Set<Label> labels = new HashSet<>();
+
+    /**
+     * The schedule that generated this operation, if any. Exposed as {"id": ...} only and never written by clients.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIncludeProperties({ "id" })
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private RecurringOperation recurringOperation;
+
+    /**
+     * The schedule period this operation was posted for; unique per recurring operation.
+     */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "period_date")
+    private LocalDate periodDate;
+
+    /**
+     * Shared UUID pairing the debit and credit of a transfer.
+     */
+    @Size(max = 36)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Column(name = "transfer_ref", length = 36)
+    private String transferRef;
+
+    /**
+     * SHA-256 of accountId|UTC day|amount|normalised description, used for duplicate detection on import.
+     */
+    @JsonIgnore
+    @Size(max = 64)
+    @Column(name = "import_hash", length = 64)
+    private String importHash;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -145,6 +180,58 @@ public class Operation implements Serializable {
         return this;
     }
 
+    public RecurringOperation getRecurringOperation() {
+        return this.recurringOperation;
+    }
+
+    public void setRecurringOperation(RecurringOperation recurringOperation) {
+        this.recurringOperation = recurringOperation;
+    }
+
+    public Operation recurringOperation(RecurringOperation recurringOperation) {
+        this.setRecurringOperation(recurringOperation);
+        return this;
+    }
+
+    public LocalDate getPeriodDate() {
+        return this.periodDate;
+    }
+
+    public Operation periodDate(LocalDate periodDate) {
+        this.setPeriodDate(periodDate);
+        return this;
+    }
+
+    public void setPeriodDate(LocalDate periodDate) {
+        this.periodDate = periodDate;
+    }
+
+    public String getTransferRef() {
+        return this.transferRef;
+    }
+
+    public Operation transferRef(String transferRef) {
+        this.setTransferRef(transferRef);
+        return this;
+    }
+
+    public void setTransferRef(String transferRef) {
+        this.transferRef = transferRef;
+    }
+
+    public String getImportHash() {
+        return this.importHash;
+    }
+
+    public Operation importHash(String importHash) {
+        this.setImportHash(importHash);
+        return this;
+    }
+
+    public void setImportHash(String importHash) {
+        this.importHash = importHash;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -172,6 +259,8 @@ public class Operation implements Serializable {
             ", date='" + getDate() + "'" +
             ", description='" + getDescription() + "'" +
             ", amount=" + getAmount() +
+            ", periodDate='" + getPeriodDate() + "'" +
+            ", transferRef='" + getTransferRef() + "'" +
             "}";
     }
 }

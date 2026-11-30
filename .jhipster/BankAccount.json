@@ -16,6 +16,13 @@
       "fieldName": "balance",
       "fieldType": "BigDecimal",
       "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldId": 3,
+      "fieldName": "overdraftLimit",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "0"
     }
   ],
   "name": "BankAccount",

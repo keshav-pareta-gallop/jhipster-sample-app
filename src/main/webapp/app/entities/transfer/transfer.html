@@ -1,0 +1,135 @@
+<div>
+  <h2 id="page-heading" data-cy="TransferHeading" jhiTranslate="jhipsterSampleApplicationApp.transfer.home.title">
+    Transfer between accounts
+  </h2>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <jhi-alert-error />
+
+          @if (result(); as resultRef) {
+            <div class="alert alert-success" data-cy="transferSuccess">
+              <span
+                jhiTranslate="jhipsterSampleApplicationApp.transfer.success"
+                [translateValues]="{
+                  amount: (resultRef.credit.amount | number: '1.2-2'),
+                  from: accountName(resultRef.debit.bankAccount?.id),
+                  fromBalance: (resultRef.fromBalance | number: '1.2-2'),
+                  to: accountName(resultRef.credit.bankAccount?.id),
+                  toBalance: (resultRef.toBalance | number: '1.2-2'),
+                }"
+              >
+                Transferred {{ resultRef.credit.amount | number: '1.2-2' }}. New balances —
+                {{ accountName(resultRef.debit.bankAccount?.id) }}: {{ resultRef.fromBalance | number: '1.2-2' }},
+                {{ accountName(resultRef.credit.bankAccount?.id) }}: {{ resultRef.toBalance | number: '1.2-2' }}.
+              </span>
+              <span data-cy="transferFromBalance" class="visually-hidden">{{ resultRef.fromBalance }}</span>
+              <span data-cy="transferToBalance" class="visually-hidden">{{ resultRef.toBalance }}</span>
+              <a href="javascript:void(0)" class="ms-1" data-cy="transferMakeAnother" (click)="makeAnother()">
+                <span jhiTranslate="jhipsterSampleApplicationApp.transfer.makeAnother">Make another</span>
+              </a>
+            </div>
+          }
+
+          <form name="transferForm" novalidate (ngSubmit)="submit()" [formGroup]="transferForm">
+            <div class="mb-3">
+              <label class="form-label" for="field_fromAccount" jhiTranslate="jhipsterSampleApplicationApp.transfer.from"
+                >From account</label
+              >
+              <select class="form-select" id="field_fromAccount" data-cy="transferFrom" formControlName="fromAccountId">
+                <option [ngValue]="null" disabled jhiTranslate="jhipsterSampleApplicationApp.transfer.chooseAccount">
+                  Choose an account
+                </option>
+                @for (account of accounts(); track account.id) {
+                  <option [ngValue]="account.id">{{ account.name }} — {{ account.balance | number: '1.2-2' }}</option>
+                }
+              </select>
+              @if (available() !== null) {
+                <div class="form-text" data-cy="transferAvailable">
+                  <span jhiTranslate="jhipsterSampleApplicationApp.transfer.available">Available (balance + overdraft):</span>
+                  {{ available() | number: '1.2-2' }}
+                </div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="field_toAccount" jhiTranslate="jhipsterSampleApplicationApp.transfer.to">To account</label>
+              <select class="form-select" id="field_toAccount" data-cy="transferTo" formControlName="toAccountId">
+                <option [ngValue]="null" disabled jhiTranslate="jhipsterSampleApplicationApp.transfer.chooseAccount">
+                  Choose an account
+                </option>
+                @for (account of accounts(); track account.id) {
+                  <option [ngValue]="account.id" [disabled]="isTargetDisabled(account)">
+                    {{ account.name }} — {{ account.balance | number: '1.2-2' }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            @let amountRef = transferForm.controls.amount;
+            <div class="mb-3">
+              <label class="form-label" for="field_amount" jhiTranslate="jhipsterSampleApplicationApp.transfer.amount">Amount</label>
+              <div class="input-group">
+                <span class="input-group-text">€</span>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="field_amount"
+                  data-cy="transferAmount"
+                  formControlName="amount"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                />
+              </div>
+              @if (amountRef.invalid && (amountRef.dirty || amountRef.touched)) {
+                <div>
+                  @if (amountRef.errors?.required) {
+                    <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+                  }
+                  @if (amountRef.errors?.min) {
+                    <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.transfer.validation.positive"
+                      >Amount must be greater than 0.</small
+                    >
+                  }
+                  @if (amountRef.errors?.pattern) {
+                    <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.transfer.validation.decimals"
+                      >Use at most 2 decimals.</small
+                    >
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="field_description"
+                ><span jhiTranslate="jhipsterSampleApplicationApp.transfer.description">Description</span>
+                <small class="text-muted" jhiTranslate="jhipsterSampleApplicationApp.transfer.optional">(optional)</small></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="field_description"
+                data-cy="transferDescription"
+                formControlName="description"
+                maxlength="255"
+                placeholder="Monthly saving"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-primary" data-cy="transferSubmit" [disabled]="transferForm.invalid || isSaving()">
+              @if (isSaving()) {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true" data-cy="transferSpinner"></span>
+              } @else {
+                <fa-icon icon="exchange-alt" />
+              }
+              <span jhiTranslate="jhipsterSampleApplicationApp.transfer.submit">Transfer</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

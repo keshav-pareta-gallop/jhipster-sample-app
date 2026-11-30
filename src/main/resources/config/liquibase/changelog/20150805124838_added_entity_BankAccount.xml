@@ -47,6 +47,8 @@
             <column name="id" type="numeric"/>
             <column name="name" type="string"/>
             <column name="balance" type="numeric"/>
+            <!-- overdraft_limit is loaded by 20261130000200-1-data once the column exists -->
+            <column name="overdraft_limit" type="skip"/>
             <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
         </loadData>
     </changeSet>

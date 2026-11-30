@@ -23,6 +23,12 @@ const bankAccountRoute: Routes = [
     canActivate: [userRouteAccessService],
   },
   {
+    path: ':id/statement',
+    title: 'jhipsterSampleApplicationApp.statement.home.title',
+    loadComponent: () => import('../statement/statement').then(m => m.Statement),
+    canActivate: [userRouteAccessService],
+  },
+  {
     path: 'new',
     loadComponent: () => import('./update/bank-account-update').then(m => m.BankAccountUpdate),
     resolve: {

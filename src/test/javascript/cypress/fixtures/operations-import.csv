@@ -1,0 +1,6 @@
+date,description,amount,labels
+2026-10-01,E2E coffee,-3.50,
+2026-10-02T09:30:00Z,E2E refund,12.00,
+2026-10-01,E2E coffee,-3.50,
+2026-13-01,E2E bad date,1.00,
+2026-10-03,E2E bad amount,"1,5",

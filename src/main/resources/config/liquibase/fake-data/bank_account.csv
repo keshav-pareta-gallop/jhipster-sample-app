@@ -1,31 +1,31 @@
-id;name;balance
-1;frantically priesthood corporation;5211.44
-2;modulo;15243.61
-3;quirkily;423.48
-4;conceal;21642.4
-5;barring strident cannibalise;28597.24
-6;while yesterday and;29486.65
-7;furiously readily;13788.52
-8;drat devil;21521.81
-9;sting minister;20344.48
-10;sudden pillow;8280.18
-11;solemnly pish;22119.79
-12;after meanwhile;32155.32
-13;mysteriously portly;22598.19
-14;regularly collaboration;27661.12
-15;er upbeat hierarchy;20997.96
-16;abaft scaly;18621.4
-17;and ack;6918.35
-18;up meh during;5086.7
-19;incidentally;20841.32
-20;till;25303.95
-21;crystallize gee;3995.26
-22;tremendously flood while;14735.87
-23;opera;32081.65
-24;lone commonly incidentally;834.49
-25;oh exacerbate;27446.17
-26;searchingly austere nor;8549.49
-27;both given wry;29535.55
-28;even blindly;2369.9
-29;indeed;7279.58
-30;interestingly midst;4458.8
+id;name;balance;overdraft_limit
+1;frantically priesthood corporation;5211.44;0
+2;modulo;15243.61;100
+3;quirkily;423.48;500
+4;conceal;21642.4;0
+5;barring strident cannibalise;28597.24;250
+6;while yesterday and;29486.65;0
+7;furiously readily;13788.52;100
+8;drat devil;21521.81;500
+9;sting minister;20344.48;0
+10;sudden pillow;8280.18;250
+11;solemnly pish;22119.79;0
+12;after meanwhile;32155.32;100
+13;mysteriously portly;22598.19;500
+14;regularly collaboration;27661.12;0
+15;er upbeat hierarchy;20997.96;250
+16;abaft scaly;18621.4;0
+17;and ack;6918.35;100
+18;up meh during;5086.7;500
+19;incidentally;20841.32;0
+20;till;25303.95;250
+21;crystallize gee;3995.26;0
+22;tremendously flood while;14735.87;100
+23;opera;32081.65;500
+24;lone commonly incidentally;834.49;0
+25;oh exacerbate;27446.17;250
+26;searchingly austere nor;8549.49;0
+27;both given wry;29535.55;100
+28;even blindly;2369.9;500
+29;indeed;7279.58;0
+30;interestingly midst;4458.8;250

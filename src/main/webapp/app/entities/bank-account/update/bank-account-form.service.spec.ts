@@ -22,6 +22,7 @@ describe('BankAccount Form Service', () => {
             id: expect.any(Object),
             name: expect.any(Object),
             balance: expect.any(Object),
+            overdraftLimit: expect.any(Object),
             user: expect.any(Object),
           }),
         );
@@ -35,6 +36,7 @@ describe('BankAccount Form Service', () => {
             id: expect.any(Object),
             name: expect.any(Object),
             balance: expect.any(Object),
+            overdraftLimit: expect.any(Object),
             user: expect.any(Object),
           }),
         );
@@ -64,6 +66,27 @@ describe('BankAccount Form Service', () => {
         const bankAccount = service.getBankAccount(formGroup);
 
         expect(bankAccount).toMatchObject(sampleWithRequiredData);
+      });
+    });
+
+    describe('overdraftLimit', () => {
+      it('should default to 0 for a new account', () => {
+        const formGroup = service.createBankAccountFormGroup();
+
+        expect(formGroup.controls.overdraftLimit.value).toBe(0);
+      });
+
+      it('should be required and not negative', () => {
+        const formGroup = service.createBankAccountFormGroup(sampleWithRequiredData);
+
+        formGroup.controls.overdraftLimit.setValue(null);
+        expect(formGroup.controls.overdraftLimit.errors?.required).toBe(true);
+
+        formGroup.controls.overdraftLimit.setValue(-1);
+        expect(formGroup.controls.overdraftLimit.errors?.min).toBeTruthy();
+
+        formGroup.controls.overdraftLimit.setValue(100);
+        expect(formGroup.controls.overdraftLimit.errors).toBeNull();
       });
     });
 

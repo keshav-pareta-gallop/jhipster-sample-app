@@ -1,0 +1,24 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "transfer": {
+      "home": {
+        "title": "Transfer between accounts"
+      },
+      "created": "Transfer {{ param }} done",
+      "from": "From account",
+      "to": "To account",
+      "amount": "Amount",
+      "description": "Description",
+      "optional": "(optional)",
+      "chooseAccount": "Choose an account",
+      "available": "Available (balance + overdraft):",
+      "submit": "Transfer",
+      "success": "Transferred {{ amount }}. New balances — {{ from }}: {{ fromBalance }}, {{ to }}: {{ toBalance }}.",
+      "makeAnother": "Make another",
+      "validation": {
+        "positive": "Amount must be greater than 0.",
+        "decimals": "Use at most 2 decimals."
+      }
+    }
+  }
+}

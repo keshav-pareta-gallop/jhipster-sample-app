@@ -1,0 +1,249 @@
+<div>
+  <h2 id="page-heading" data-cy="OperationImportHeading" jhiTranslate="jhipsterSampleApplicationApp.operationImport.home.title">
+    Import operations
+  </h2>
+
+  <div class="d-flex gap-4 mb-3" data-cy="importSteps">
+    <span
+      [class.fw-semibold]="step() === 1"
+      [class.opacity-50]="step() !== 1"
+      jhiTranslate="jhipsterSampleApplicationApp.operationImport.step.upload"
+      >1. Upload</span
+    >
+    <span
+      [class.fw-semibold]="step() === 2"
+      [class.opacity-50]="step() !== 2"
+      jhiTranslate="jhipsterSampleApplicationApp.operationImport.step.preview"
+      >2. Preview</span
+    >
+    <span
+      [class.fw-semibold]="step() === 3"
+      [class.opacity-50]="step() !== 3"
+      jhiTranslate="jhipsterSampleApplicationApp.operationImport.step.done"
+      >3. Done</span
+    >
+  </div>
+
+  <jhi-alert-error />
+
+  @switch (step()) {
+    @case (1) {
+      <div class="card" data-cy="importUploadStep">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label" for="field_importAccount" jhiTranslate="jhipsterSampleApplicationApp.operationImport.account"
+                >Bank Account</label
+              >
+              <select
+                class="form-select"
+                id="field_importAccount"
+                data-cy="importAccount"
+                [value]="accountId() ?? ''"
+                (change)="selectAccount($any($event.target).value)"
+              >
+                @for (account of accounts(); track account.id) {
+                  <option [value]="account.id" [selected]="account.id === accountId()">{{ account.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label" for="field_importFile" jhiTranslate="jhipsterSampleApplicationApp.operationImport.file"
+                >CSV file</label
+              >
+              <input
+                type="file"
+                class="form-control"
+                id="field_importFile"
+                accept=".csv,text/csv"
+                data-cy="importFile"
+                (change)="selectFile($event)"
+              />
+              <div class="form-text">
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.columns">Columns: date,description,amount,labels</span>
+                ·
+                <a [href]="templateHref" download="operations-template.csv" data-cy="importTemplate">
+                  <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.template">Download template</span>
+                </a>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <button
+                type="button"
+                class="btn btn-primary w-100"
+                data-cy="importPreview"
+                [disabled]="accountId() === null || file() === null || isLoading()"
+                (click)="runPreview()"
+              >
+                @if (isLoading()) {
+                  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                } @else {
+                  <fa-icon icon="upload" />
+                }
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.preview">Preview</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+    @case (2) {
+      @if (preview(); as previewRef) {
+        <div data-cy="importPreviewStep">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <div class="btn-group" role="group" aria-label="Filter rows">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                data-cy="importFilterAll"
+                [class.active]="filter() === 'ALL'"
+                (click)="filter.set('ALL')"
+              >
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.filter.all">All</span> {{ previewRef.rows.length }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-success"
+                data-cy="importFilterValid"
+                [class.active]="filter() === 'VALID'"
+                (click)="filter.set('VALID')"
+              >
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.filter.valid">Valid</span>
+                <span data-cy="importValidCount">{{ previewRef.validCount }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-warning"
+                data-cy="importFilterDuplicates"
+                [class.active]="filter() === 'DUPLICATE'"
+                (click)="filter.set('DUPLICATE')"
+              >
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.filter.duplicates">Duplicates</span>
+                <span data-cy="importDuplicateCount">{{ previewRef.duplicateCount }}</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                data-cy="importFilterErrors"
+                [class.active]="filter() === 'ERROR'"
+                (click)="filter.set('ERROR')"
+              >
+                <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.filter.errors">Errors</span>
+                <span data-cy="importErrorCount">{{ previewRef.errorCount }}</span>
+              </button>
+            </div>
+            <div class="form-check form-switch ms-3">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="field_includeDuplicates"
+                data-cy="importIncludeDuplicates"
+                [checked]="includeDuplicates()"
+                (change)="includeDuplicates.set($any($event.target).checked)"
+              />
+              <label
+                class="form-check-label"
+                for="field_includeDuplicates"
+                jhiTranslate="jhipsterSampleApplicationApp.operationImport.includeDuplicates"
+                >Include duplicates</label
+              >
+            </div>
+          </div>
+
+          <table class="table table-sm table-striped" data-cy="importRows">
+            <thead>
+              <tr>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.line">Line</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.status">Status</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.date">Date</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.description">Description</th>
+                <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.operationImport.amount">Amount</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.labels">Labels</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.operationImport.issues">Issues</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of filteredRows(); track row.line) {
+                <tr data-cy="importRow" [attr.data-status]="row.status">
+                  <td>{{ row.line }}</td>
+                  <td>
+                    <span data-cy="importRowStatus" [class]="'badge ' + statusBadge(row.status)">{{ row.status }}</span>
+                  </td>
+                  <td>{{ row.date }}</td>
+                  <td>{{ row.description }}</td>
+                  <td
+                    class="text-end"
+                    [class.text-danger]="row.status !== 'ERROR' && amountValue(row) < 0"
+                    [class.text-success]="row.status !== 'ERROR' && amountValue(row) > 0"
+                  >
+                    {{ row.amount }}
+                  </td>
+                  <td>{{ row.labels }}</td>
+                  <td class="small" [class.text-danger]="row.status === 'ERROR'" data-cy="importRowIssues">
+                    @if (row.status === 'ERROR') {
+                      {{ errorText(row) }}
+                    } @else if (row.duplicateOfOperationId) {
+                      <span
+                        jhiTranslate="jhipsterSampleApplicationApp.operationImport.duplicateOfOperation"
+                        [translateValues]="{ id: row.duplicateOfOperationId }"
+                        >Matches operation #{{ row.duplicateOfOperationId }}</span
+                      >
+                    } @else if (row.duplicateOfLine) {
+                      <span
+                        jhiTranslate="jhipsterSampleApplicationApp.operationImport.duplicateOfLine"
+                        [translateValues]="{ line: row.duplicateOfLine }"
+                        >Same as line {{ row.duplicateOfLine }}</span
+                      >
+                    } @else if (row.status === 'DUPLICATE') {
+                      <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.duplicate">Matches an existing operation</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-secondary" data-cy="importBack" (click)="back()">
+              <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-cy="importConfirm"
+              [disabled]="importCount() === 0 || isLoading()"
+              (click)="confirm()"
+            >
+              @if (isLoading()) {
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              }
+              <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.confirm" [translateValues]="{ count: importCount() }"
+                >Confirm import ({{ importCount() }} rows)</span
+              >
+            </button>
+            <span class="align-self-center text-muted small" jhiTranslate="jhipsterSampleApplicationApp.operationImport.errorsSkipped"
+              >Rows with errors are never imported.</span
+            >
+          </div>
+        </div>
+      }
+    }
+    @case (3) {
+      <div data-cy="importDoneStep">
+        @if (result(); as resultRef) {
+          <div class="alert alert-success" data-cy="importDone">
+            <span
+              jhiTranslate="jhipsterSampleApplicationApp.operationImport.done"
+              [translateValues]="{ imported: resultRef.imported, skipped: resultRef.skipped }"
+              >{{ resultRef.imported }} operations imported, {{ resultRef.skipped }} skipped.</span
+            >
+            <span class="visually-hidden" data-cy="importImportedCount">{{ resultRef.imported }}</span>
+          </div>
+        }
+        <button type="button" class="btn btn-outline-primary" data-cy="importAgain" (click)="restart()">
+          <span jhiTranslate="jhipsterSampleApplicationApp.operationImport.again">Import another file</span>
+        </button>
+      </div>
+    }
+  }
+</div>

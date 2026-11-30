@@ -74,7 +74,12 @@ export class AlertError implements OnDestroy {
       }
 
       case 404:
-        this.addErrorAlert('Not found', 'error.url.not.found');
+        if (this.hasBusinessErrorKey(httpErrorResponse)) {
+          // e.g. error.accountnotfound: an account that is missing or belongs to someone else
+          this.handleDefaultError(httpErrorResponse);
+        } else {
+          this.addErrorAlert('Not found', 'error.url.not.found');
+        }
         break;
 
       default:
@@ -101,6 +106,11 @@ export class AlertError implements OnDestroy {
     } else {
       this.addErrorAlert(httpErrorResponse.error, httpErrorResponse.error);
     }
+  }
+
+  private hasBusinessErrorKey(httpErrorResponse: HttpErrorResponse): boolean {
+    const message = httpErrorResponse.error?.message;
+    return typeof message === 'string' && message.startsWith('error.') && !message.startsWith('error.http.');
   }
 
   private handleDefaultError(httpErrorResponse: HttpErrorResponse): void {

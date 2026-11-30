@@ -13,6 +13,7 @@ import io.github.jhipster.sample.IntegrationTest;
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.repository.UserRepository;
+import io.github.jhipster.sample.security.AuthoritiesConstants;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -39,7 +40,8 @@ import tools.jackson.databind.ObjectMapper;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+// Runs as admin: the resource is owner-scoped and these generated tests use entities without an owner.
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class BankAccountResourceIT {
 
     private static final String DEFAULT_NAME = "AAAAAAAAAA";
@@ -47,6 +49,9 @@ class BankAccountResourceIT {
 
     private static final BigDecimal DEFAULT_BALANCE = new BigDecimal(1);
     private static final BigDecimal UPDATED_BALANCE = new BigDecimal(2);
+
+    private static final BigDecimal DEFAULT_OVERDRAFT_LIMIT = new BigDecimal(0);
+    private static final BigDecimal UPDATED_OVERDRAFT_LIMIT = new BigDecimal(1);
 
     private static final String ENTITY_API_URL = "/api/bank-accounts";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -83,7 +88,7 @@ class BankAccountResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static BankAccount createEntity() {
-        return new BankAccount().name(DEFAULT_NAME).balance(DEFAULT_BALANCE);
+        return new BankAccount().name(DEFAULT_NAME).balance(DEFAULT_BALANCE).overdraftLimit(DEFAULT_OVERDRAFT_LIMIT);
     }
 
     /**
@@ -93,7 +98,7 @@ class BankAccountResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static BankAccount createUpdatedEntity() {
-        return new BankAccount().name(UPDATED_NAME).balance(UPDATED_BALANCE);
+        return new BankAccount().name(UPDATED_NAME).balance(UPDATED_BALANCE).overdraftLimit(UPDATED_OVERDRAFT_LIMIT);
     }
 
     @BeforeEach
@@ -182,6 +187,35 @@ class BankAccountResourceIT {
 
     @Test
     @Transactional
+    void checkOverdraftLimitIsRequired() throws Exception {
+        long databaseSizeBeforeTest = getRepositoryCount();
+        // set the field null
+        bankAccount.setOverdraftLimit(null);
+
+        // Create the BankAccount, which fails.
+
+        restBankAccountMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(bankAccount)))
+            .andExpect(status().isBadRequest());
+
+        assertSameRepositoryCount(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void checkOverdraftLimitIsNotNegative() throws Exception {
+        long databaseSizeBeforeTest = getRepositoryCount();
+        bankAccount.setOverdraftLimit(new BigDecimal("-0.01"));
+
+        restBankAccountMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(bankAccount)))
+            .andExpect(status().isBadRequest());
+
+        assertSameRepositoryCount(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
     void getAllBankAccounts() throws Exception {
         // Initialize the database
         insertedBankAccount = bankAccountRepository.saveAndFlush(bankAccount);
@@ -193,7 +227,8 @@ class BankAccountResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(bankAccount.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
-            .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(DEFAULT_BALANCE))));
+            .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(DEFAULT_BALANCE))))
+            .andExpect(jsonPath("$.[*].overdraftLimit").value(hasItem(sameNumber(DEFAULT_OVERDRAFT_LIMIT))));
     }
 
     @SuppressWarnings({ "unchecked" })
@@ -226,7 +261,8 @@ class BankAccountResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(bankAccount.getId().intValue()))
             .andExpect(jsonPath("$.name").value(DEFAULT_NAME))
-            .andExpect(jsonPath("$.balance").value(sameNumber(DEFAULT_BALANCE)));
+            .andExpect(jsonPath("$.balance").value(sameNumber(DEFAULT_BALANCE)))
+            .andExpect(jsonPath("$.overdraftLimit").value(sameNumber(DEFAULT_OVERDRAFT_LIMIT)));
     }
 
     @Test
@@ -248,7 +284,7 @@ class BankAccountResourceIT {
         BankAccount updatedBankAccount = bankAccountRepository.findById(bankAccount.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedBankAccount are not directly saved in db
         em.detach(updatedBankAccount);
-        updatedBankAccount.name(UPDATED_NAME).balance(UPDATED_BALANCE);
+        updatedBankAccount.name(UPDATED_NAME).balance(UPDATED_BALANCE).overdraftLimit(UPDATED_OVERDRAFT_LIMIT);
 
         restBankAccountMockMvc
             .perform(
@@ -359,7 +395,7 @@ class BankAccountResourceIT {
         BankAccount partialUpdatedBankAccount = new BankAccount();
         partialUpdatedBankAccount.setId(bankAccount.getId());
 
-        partialUpdatedBankAccount.name(UPDATED_NAME).balance(UPDATED_BALANCE);
+        partialUpdatedBankAccount.name(UPDATED_NAME).balance(UPDATED_BALANCE).overdraftLimit(UPDATED_OVERDRAFT_LIMIT);
 
         restBankAccountMockMvc
             .perform(

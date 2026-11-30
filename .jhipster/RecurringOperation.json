@@ -1,0 +1,74 @@
+{
+  "annotations": {
+    "changelogDate": "20261130000100"
+  },
+  "dto": "no",
+  "entityTableName": "recurring_operation",
+  "fields": [
+    {
+      "fieldId": 1,
+      "fieldName": "amount",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldId": 2,
+      "fieldName": "description",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldId": 3,
+      "fieldName": "frequency",
+      "fieldType": "Frequency",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DAILY,WEEKLY,MONTHLY"
+    },
+    {
+      "fieldId": 4,
+      "fieldName": "startDate",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldId": 5,
+      "fieldName": "endDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldId": 6,
+      "fieldName": "nextRunDate",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldId": 7,
+      "fieldName": "active",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "RecurringOperation",
+  "pagination": "infinite-scroll",
+  "relationships": [
+    {
+      "otherEntityField": "name",
+      "otherEntityName": "bankAccount",
+      "relationshipId": 1,
+      "relationshipName": "bankAccount",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    },
+    {
+      "otherEntityField": "label",
+      "otherEntityName": "label",
+      "ownerSide": true,
+      "relationshipId": 2,
+      "relationshipName": "label",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-many"
+    }
+  ],
+  "searchEngine": "no"
+}

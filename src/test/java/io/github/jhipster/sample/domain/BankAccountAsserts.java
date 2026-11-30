@@ -51,6 +51,12 @@ public class BankAccountAsserts {
             .satisfies(a -> assertThat(a.getName()).as("check name").isEqualTo(expected.getName()))
             .satisfies(a ->
                 assertThat(a.getBalance()).as("check balance").usingComparator(bigDecimalCompareTo).isEqualTo(expected.getBalance())
+            )
+            .satisfies(a ->
+                assertThat(a.getOverdraftLimit())
+                    .as("check overdraftLimit")
+                    .usingComparator(bigDecimalCompareTo)
+                    .isEqualTo(expected.getOverdraftLimit())
             );
     }
 
