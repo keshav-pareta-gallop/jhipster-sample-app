@@ -1,0 +1,40 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "budget": {
+      "home": {
+        "title": "Budgets",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Budget",
+        "createOrEditLabel": "Create or edit a Budget",
+        "notFound": "No Budgets found"
+      },
+      "created": "A new Budget is created with identifier {{ param }}",
+      "updated": "A Budget is updated with identifier {{ param }}",
+      "deleted": "A Budget is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Budget {{ id }}?"
+      },
+      "detail": {
+        "title": "Budget"
+      },
+      "validation": {
+        "month": "Use the format YYYY-MM.",
+        "limitPositive": "Limit must be greater than 0."
+      },
+      "usage": {
+        "title": "Usage",
+        "limit": "Limit",
+        "spent": "Spent",
+        "remaining": "Remaining",
+        "used": "Used",
+        "left": "left",
+        "overBy": "over by"
+      },
+      "id": "ID",
+      "label": "Label",
+      "month": "Month",
+      "limitAmount": "Limit amount",
+      "user": "User"
+    }
+  }
+}

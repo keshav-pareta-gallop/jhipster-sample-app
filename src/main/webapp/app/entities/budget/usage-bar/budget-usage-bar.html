@@ -1,0 +1,32 @@
+@let usageRef = usage();
+<div
+  class="progress budget-usage"
+  [class.budget-usage-lg]="large()"
+  role="progressbar"
+  [attr.aria-valuenow]="usageRef.percentUsed"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-label]="usageRef.label + ' ' + usageRef.month"
+  data-cy="budgetUsage"
+>
+  <div class="progress-bar {{ barClass() }}" [style.width.%]="barWidth()" data-cy="budgetUsageBar">
+    {{ usageRef.percentUsed | number: '1.0-2' }}%
+  </div>
+</div>
+@if (showText()) {
+  <div class="usage-text" data-cy="budgetUsageText">
+    <span
+      >{{ usageRef.spent | number: '1.2-2' }} / {{ usageRef.limit | number: '1.2-2' }} ({{ usageRef.percentUsed | number: '1.0-2' }}%)</span
+    >
+    ·
+    @if (overspent()) {
+      <span class="text-danger fw-semibold" data-cy="budgetOverBy">
+        <span jhiTranslate="jhipsterSampleApplicationApp.budget.usage.overBy">over by</span> {{ -usageRef.remaining | number: '1.2-2' }}
+      </span>
+    } @else {
+      <span data-cy="budgetRemaining">
+        {{ usageRef.remaining | number: '1.2-2' }} <span jhiTranslate="jhipsterSampleApplicationApp.budget.usage.left">left</span>
+      </span>
+    }
+  </div>
+}

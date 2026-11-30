@@ -1,0 +1,45 @@
+{
+  "annotations": {
+    "changelogDate": "20261130000000"
+  },
+  "dto": "no",
+  "entityTableName": "budget",
+  "fields": [
+    {
+      "fieldId": 1,
+      "fieldName": "month",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "maxlength", "pattern"],
+      "fieldValidateRulesMaxlength": 7,
+      "fieldValidateRulesPattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    {
+      "fieldId": 2,
+      "fieldName": "limitAmount",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Budget",
+  "pagination": "no",
+  "relationships": [
+    {
+      "otherEntityField": "label",
+      "otherEntityName": "label",
+      "relationshipId": 1,
+      "relationshipName": "label",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": ["required"]
+    },
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipId": 2,
+      "relationshipName": "user",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}
