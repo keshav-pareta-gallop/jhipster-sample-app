@@ -13,6 +13,7 @@ public final class ErrorConstants {
     public static final String ERR_KEY_SAME_ACCOUNT = BusinessRuleException.SAME_ACCOUNT;
     public static final String ERR_KEY_INVALID_MONTH = BusinessRuleException.INVALID_MONTH;
     public static final String ERR_KEY_DATE_RANGE = BusinessRuleException.DATE_RANGE;
+    public static final String ERR_KEY_ZERO_AMOUNT = BusinessRuleException.ZERO_AMOUNT;
     public static final String PROBLEM_BASE_URL = "https://www.jhipster.tech/problem";
     public static final URI DEFAULT_TYPE = URI.create(PROBLEM_BASE_URL + "/problem-with-message");
     public static final URI CONSTRAINT_VIOLATION_TYPE = URI.create(PROBLEM_BASE_URL + "/constraint-violation");

@@ -23,6 +23,7 @@ public class BusinessRuleException extends ErrorResponseException {
     public static final String SAME_ACCOUNT = "sameaccount";
     public static final String INVALID_MONTH = "invalidmonth";
     public static final String DATE_RANGE = "daterange";
+    public static final String ZERO_AMOUNT = "zeroamount";
 
     private static final URI PROBLEM_TYPE = URI.create("https://www.jhipster.tech/problem/problem-with-message");
 
