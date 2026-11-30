@@ -3,22 +3,36 @@ package io.github.jhipster.sample.web.rest;
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.service.BankAccountService;
+import io.github.jhipster.sample.service.BankingRuleException;
+import io.github.jhipster.sample.service.OperationCsvService;
 import io.github.jhipster.sample.service.StatementService;
+import io.github.jhipster.sample.service.dto.ImportConfirmRequestDTO;
+import io.github.jhipster.sample.service.dto.ImportPreviewDTO;
+import io.github.jhipster.sample.service.dto.ImportResultDTO;
 import io.github.jhipster.sample.service.dto.StatementDTO;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
+import io.github.jhipster.sample.web.rest.errors.ErrorConstants;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -43,14 +57,18 @@ public class BankAccountResource {
 
     private final StatementService statementService;
 
+    private final OperationCsvService operationCsvService;
+
     public BankAccountResource(
         BankAccountRepository bankAccountRepository,
         BankAccountService bankAccountService,
-        StatementService statementService
+        StatementService statementService,
+        OperationCsvService operationCsvService
     ) {
         this.bankAccountRepository = bankAccountRepository;
         this.bankAccountService = bankAccountService;
         this.statementService = statementService;
+        this.operationCsvService = operationCsvService;
     }
 
     /**
@@ -181,6 +199,75 @@ public class BankAccountResource {
     public StatementDTO getStatement(@PathVariable("id") Long id, @RequestParam(name = "month", required = false) String month) {
         LOG.debug("REST request to get the statement of BankAccount {} for {}", id, month);
         return statementService.statement(id, StatementService.parseMonth(month));
+    }
+
+    /**
+     * {@code GET  /bank-accounts/:id/statement.csv?month=YYYY-MM} : the month's operations as CSV
+     * ({@code date;description;amount;labels}), downloadable as {@code statement-{id}-{YYYY-MM}.csv}.
+     *
+     * @return {@code 200 (OK)} {@code text/csv}, {@code 400} on a bad month, {@code 404} when the account is not accessible.
+     */
+    @GetMapping("/{id}/statement.csv")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> exportStatementCsv(
+        @PathVariable("id") Long id,
+        @RequestParam(name = "month", required = false) String month
+    ) {
+        LOG.debug("REST request to export the statement of BankAccount {} for {} as CSV", id, month);
+        YearMonth yearMonth = StatementService.parseMonth(month);
+        byte[] body = operationCsvService.exportStatement(id, yearMonth).getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+            .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+            .header(
+                HttpHeaders.CONTENT_DISPOSITION,
+                ContentDisposition.attachment()
+                    .filename("statement-" + id + "-" + yearMonth + ".csv")
+                    .build()
+                    .toString()
+            )
+            .body(body);
+    }
+
+    /**
+     * {@code POST  /bank-accounts/:id/operations/import/preview} : validates a CSV file (multipart {@code file}) against
+     * the account. Nothing is saved.
+     *
+     * @return {@code 200 (OK)} with the {@link ImportPreviewDTO}, {@code 400} ({@code error.csvinvalid}) when the file
+     * or its header cannot be read, {@code 413} when larger than 1 MB, {@code 404} when the account is not accessible.
+     */
+    @PostMapping(value = "/{id}/operations/import/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Transactional(readOnly = true)
+    public ImportPreviewDTO previewImport(
+        @PathVariable("id") Long id,
+        @RequestParam(name = "file", required = false) MultipartFile file,
+        @RequestParam(name = "includeDuplicates", required = false, defaultValue = "false") boolean includeDuplicates
+    ) {
+        LOG.debug("REST request to preview a CSV import into BankAccount {}", id);
+        if (file == null || file.isEmpty()) {
+            throw new BankingRuleException(ErrorConstants.ERR_CSV_INVALID, "A non-empty CSV file is required");
+        }
+        byte[] content;
+        try {
+            content = file.getBytes();
+        } catch (IOException e) {
+            throw new BankingRuleException(ErrorConstants.ERR_CSV_INVALID, "The CSV file could not be read");
+        }
+        return operationCsvService.preview(id, content, includeDuplicates);
+    }
+
+    /**
+     * {@code POST  /bank-accounts/:id/operations/import/confirm} : re-validates the previewed rows and saves them,
+     * all or nothing.
+     *
+     * @return {@code 201 (Created)} with the {@link ImportResultDTO}, {@code 400} ({@code error.csvinvalid}) when any
+     * row is invalid, {@code 422} ({@code error.insufficientfunds}) on an overdraft breach, {@code 404} when the account
+     * is not accessible.
+     */
+    @PostMapping("/{id}/operations/import/confirm")
+    public ResponseEntity<ImportResultDTO> confirmImport(@PathVariable("id") Long id, @RequestBody ImportConfirmRequestDTO request) {
+        LOG.debug("REST request to confirm a CSV import into BankAccount {}", id);
+        ImportResultDTO result = operationCsvService.confirm(id, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
     /**
