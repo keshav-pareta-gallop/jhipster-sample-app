@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JHipster Bank - Budgets</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+ .jh-navbar{background-color:#353d47;padding:.2em 1em;}
+ .jh-navbar .nav-link,.jh-navbar .navbar-brand{color:rgba(255,255,255,.75);}
+ .jh-navbar .nav-link:hover{color:#fff;}
+ .progress{height:1.1rem;min-width:140px;}
+ .card.jh-card{padding:1.5%;margin-top:20px;border:none;}
+ .screen{display:none}.screen.active{display:block}
+ .dropdown-menu.show{display:block}
+</style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark navbar-expand-md jh-navbar">
+  <a class="navbar-brand" href="#" onclick="show('list');return false;"><b>Jhipster Sample Application</b> <small>v0.0.1</small></a>
+  <ul class="navbar-nav ms-auto">
+    <li class="nav-item"><a class="nav-link" href="#" onclick="return false;">Home</a></li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="entDd" onclick="toggleMenu();return false;">Entities</a>
+      <ul class="dropdown-menu dropdown-menu-end" id="entMenu">
+        <li><a class="dropdown-item" href="#" onclick="return false;">Bank Account</a></li>
+        <li><a class="dropdown-item" href="#" onclick="return false;">Label</a></li>
+        <li><a class="dropdown-item" href="#" onclick="return false;">Operation</a></li>
+        <li><a class="dropdown-item active" href="#" onclick="toggleMenu();show('list');return false;">Budget</a></li>
+      </ul>
+    </li>
+    <li class="nav-item"><a class="nav-link" href="#" onclick="return false;">Account</a></li>
+  </ul>
+</nav>
+
+<div class="container-fluid">
+<div class="card jh-card">
+ <div class="d-flex justify-content-end mb-2 small">
+  <span class="me-2 text-muted">Preview as:</span>
+  <div class="btn-group btn-group-sm">
+   <button class="btn btn-outline-secondary active" id="roleUser" onclick="setRole(false)">user</button>
+   <button class="btn btn-outline-secondary" id="roleAdmin" onclick="setRole(true)">admin</button>
+  </div>
+ </div>
+
+ <!-- LIST -->
+ <div id="list" class="screen active">
+  <h2 id="page-heading" class="d-flex align-items-center">
+   <span>Budgets</span>
+   <div class="ms-auto">
+    <button class="btn btn-info me-2" onclick="render()">&#x21bb; Refresh list</button>
+    <button class="btn btn-primary" onclick="openForm(null)">+ Create a new Budget</button>
+   </div>
+  </h2>
+  <div id="alert"></div>
+  <div class="table-responsive">
+   <table class="table table-striped align-middle">
+    <thead><tr>
+     <th>Label</th><th>Month</th><th class="text-end">Limit</th><th class="text-end">Spent</th><th class="text-end">Remaining</th><th>Usage</th><th class="owner-col">Owner</th><th></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+  <div id="empty" class="alert alert-warning" style="display:none">No Budgets found</div>
+  <p class="small text-muted mt-2">Bar colours: green &lt; 80% &middot; <span class="text-warning fw-bold">amber</span> 80&ndash;100% &middot; <span class="text-danger fw-bold">red</span> &gt; 100%</p>
+ </div>
+
+ <!-- FORM -->
+ <div id="form" class="screen">
+  <div class="d-flex justify-content-center"><div class="col-8">
+   <form novalidate onsubmit="save(event)">
+    <h2 id="formTitle">Create or edit a Budget</h2>
+    <div id="formError"></div>
+    <div class="mb-3">
+     <label class="form-label" for="f_label">Label</label>
+     <select class="form-select" id="f_label" onchange="touch(this);validate()"><option value=""></option></select>
+     <div id="e_label"></div>
+    </div>
+    <div class="mb-3">
+     <label class="form-label" for="f_month">Month</label>
+     <input type="month" class="form-control" id="f_month" oninput="touch(this);validate()">
+     <div id="e_month"></div>
+    </div>
+    <div class="mb-3">
+     <label class="form-label" for="f_limit">Limit</label>
+     <input type="number" step="0.01" class="form-control" id="f_limit" oninput="touch(this);validate()">
+     <div id="e_limit"></div>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="show('list')">&#x2298; Cancel</button>
+    <button type="submit" class="btn btn-primary" id="saveBtn" disabled>&#x1F4BE; Save</button>
+   </form>
+  </div></div>
+ </div>
+</div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal" id="delModal" tabindex="-1" style="background:rgba(0,0,0,.5)">
+ <div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h4 class="modal-title">Confirm delete operation</h4><button type="button" class="btn-close" onclick="closeDel()"></button></div>
+  <div class="modal-body" id="delBody"></div>
+  <div class="modal-footer">
+   <button class="btn btn-secondary" onclick="closeDel()">&#x2298; Cancel</button>
+   <button class="btn btn-danger" onclick="confirmDel()">&#x2715; Delete</button>
+  </div>
+ </div></div>
+</div>
+
+<script>
+const labels=['Groceries','Restaurants','Transport','Leisure','Utilities'];
+let isAdmin=false, editingId=null, deleteId=null, nextId=1105, touched={};
+let budgets=[
+ {id:1101,label:'Groceries',month:'2026-11',limit:400,spent:212.40,owner:'user'},
+ {id:1102,label:'Restaurants',month:'2026-11',limit:150,spent:126.00,owner:'user'},
+ {id:1103,label:'Transport',month:'2026-11',limit:80,spent:89.60,owner:'user'},
+ {id:1104,label:'Leisure',month:'2026-11',limit:200,spent:40.00,owner:'admin'}
+];
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function toggleMenu(){document.getElementById('entMenu').classList.toggle('show');}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='list')render();}
+function setRole(a){isAdmin=a;document.getElementById('roleAdmin').classList.toggle('active',a);document.getElementById('roleUser').classList.toggle('active',!a);render();}
+function render(){
+ const vis=budgets.filter(b=>isAdmin||b.owner==='user');
+ document.querySelectorAll('.owner-col').forEach(e=>e.style.display=isAdmin?'':'none');
+ document.getElementById('empty').style.display=vis.length?'none':'block';
+ document.getElementById('rows').innerHTML=vis.map(b=>{
+  const pct=b.spent/b.limit*100, rem=b.limit-b.spent;
+  const cls=pct>100?'bg-danger':pct>=80?'bg-warning':'bg-success';
+  return `<tr data-cy="entityTable"><td><a href="#" onclick="return false;">${b.label}</a></td><td>${b.month}</td>
+  <td class="text-end">${fmt(b.limit)}</td><td class="text-end" data-cy="budgetSpent">${fmt(b.spent)}</td>
+  <td class="text-end ${rem<0?'text-danger fw-bold':''}">${fmt(rem)}</td>
+  <td><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" role="progressbar" aria-valuenow="${pct.toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar ${cls}" data-cy="budgetProgress" style="width:${Math.min(pct,100)}%"></div></div><span class="small ${pct>100?'text-danger fw-bold':''}" style="min-width:3.5em">${pct.toFixed(0)}%</span></div></td>
+  <td class="owner-col" style="display:${isAdmin?'':'none'}">${b.owner}</td>
+  <td class="text-end"><div class="btn-group"><button class="btn btn-info btn-sm">View</button><button class="btn btn-primary btn-sm" onclick="openForm(${b.id})">Edit</button><button class="btn btn-danger btn-sm" onclick="openDel(${b.id})">Delete</button></div></td></tr>`;}).join('');
+}
+function openForm(id){
+ editingId=id;touched={};document.getElementById('formError').innerHTML='';
+ const sel=document.getElementById('f_label');sel.innerHTML='<option value=""></option>'+labels.map(l=>`<option>${l}</option>`).join('');
+ const b=budgets.find(x=>x.id===id);
+ sel.value=b?b.label:'';document.getElementById('f_month').value=b?b.month:'2026-11';document.getElementById('f_limit').value=b?b.limit:'';
+ show('form');validate();
+}
+function touch(el){touched[el.id]=true;}
+function msg(id,text){document.getElementById(id).innerHTML=text?`<small class="form-text text-danger">${text}</small>`:'';}
+function validate(){
+ const l=document.getElementById('f_label').value,m=document.getElementById('f_month').value,v=document.getElementById('f_limit').value;
+ const el=!l?'This field is required.':'';
+ const em=!m?'This field is required.':(!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)?'Month must be in YYYY-MM format.':'');
+ const ev=v===''?'This field is required.':(parseFloat(v)<=0?'Limit must be greater than 0.':'');
+ msg('e_label',touched.f_label?el:'');msg('e_month',touched.f_month?em:'');msg('e_limit',touched.f_limit?ev:'');
+ const ok=!el&&!em&&!ev;document.getElementById('saveBtn').disabled=!ok;return ok;
+}
+function save(e){
+ e.preventDefault();if(!validate())return;
+ const l=document.getElementById('f_label').value,m=document.getElementById('f_month').value,v=parseFloat(document.getElementById('f_limit').value);
+ const dup=budgets.find(b=>b.owner==='user'&&b.label===l&&b.month===m&&b.id!==editingId);
+ if(dup){document.getElementById('formError').innerHTML='<div class="alert alert-danger">A budget for this label and month already exists.</div>';return;}
+ let text;
+ if(editingId){const b=budgets.find(x=>x.id===editingId);Object.assign(b,{label:l,month:m,limit:v});text='A Budget is updated with identifier '+editingId;}
+ else{budgets.push({id:nextId,label:l,month:m,limit:v,spent:0,owner:isAdmin?'admin':'user'});text='A new Budget is created with identifier '+nextId;nextId++;}
+ show('list');flash(text,'success');
+}
+function flash(t,c){document.getElementById('alert').innerHTML=`<div class="alert alert-${c} alert-dismissible">${t}<button type="button" class="btn-close" onclick="this.parentElement.remove()"></button></div>`;}
+function openDel(id){deleteId=id;const b=budgets.find(x=>x.id===id);document.getElementById('delBody').innerHTML=`Are you sure you want to delete Budget for <b>${b.label} &ndash; ${b.month}</b>?`;document.getElementById('delModal').style.display='block';}
+function closeDel(){document.getElementById('delModal').style.display='none';}
+function confirmDel(){budgets=budgets.filter(b=>b.id!==deleteId);closeDel();render();flash('A Budget is deleted with identifier '+deleteId,'danger');}
+render();
+</script>
+</body>
+</html>

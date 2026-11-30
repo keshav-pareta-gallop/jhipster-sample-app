@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity Budget.
+    -->
+    <changeSet id="20261130000000-1" author="jhipster">
+        <createTable tableName="budget">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="jhi_month" type="varchar(7)">
+                <constraints nullable="false" />
+            </column>
+            <column name="limit_amount" type="decimal(21,2)">
+                <constraints nullable="false" />
+            </column>
+            <column name="label_id" type="bigint">
+                <constraints nullable="false" />
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+    </changeSet>
+
+    <!--
+        One budget per user, label and month.
+    -->
+    <changeSet id="20261130000000-1-unique" author="jhipster">
+        <addUniqueConstraint tableName="budget"
+                             columnNames="user_id, label_id, jhi_month"
+                             constraintName="ux_budget__user_label_month"/>
+    </changeSet>
+
+    <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
+
+    <!--
+        Load sample data for the default 'admin' (id 1) and 'user' (id 2) accounts.
+        Applied only with the 'faker' Liquibase context (JHipster 'dev' profile).
+    -->
+    <changeSet id="20261130000000-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="../fake-data/budget.csv"
+                  relativeToChangelogFile="true"
+                  separator=";"
+                  tableName="budget"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="jhi_month" type="string"/>
+            <column name="limit_amount" type="numeric"/>
+            <column name="label_id" type="numeric"/>
+            <column name="user_id" type="numeric"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+</databaseChangeLog>
