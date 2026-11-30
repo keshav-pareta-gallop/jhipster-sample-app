@@ -1,0 +1,23 @@
+{
+  "services": {
+    "backend": {
+      "cwd": ".",
+      "cmd": "./mvnw",
+      "args": ["-ntp", "-Dskip.installnodenpm", "-Dskip.npm", "spring-boot:run", "-Dspring-boot.run.arguments=--server.port=8080"],
+      "port": 8080,
+      "healthCheck": { "path": "/management/health", "timeoutSeconds": 300 }
+    },
+    "frontend": {
+      "cwd": ".",
+      "cmd": "npx",
+      "args": ["ng", "serve", "--port", "3000", "--host", "0.0.0.0"],
+      "port": 3000,
+      "healthCheck": { "path": "/", "timeoutSeconds": 300 }
+    }
+  },
+  "routes": [
+    { "path": "/api", "service": "backend", "stripPrefix": false },
+    { "path": "/management", "service": "backend", "stripPrefix": false },
+    { "path": "/", "service": "frontend" }
+  ]
+}
