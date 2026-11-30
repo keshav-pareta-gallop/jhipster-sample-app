@@ -6,6 +6,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+
 import io.github.jhipster.sample.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,5 +116,34 @@ class ExceptionTranslatorIT {
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.message").value("error.http.500"))
             .andExpect(jsonPath("$.title").value("Internal Server Error"));
+    }
+
+    @Test
+    void testBudgetUniqueConstraintViolationIsTranslatedToBudgetExists() throws Exception {
+        mockMvc
+            .perform(get("/api/exception-translator-test/budget-unique-violation"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.message").value("error.budgetexists"))
+            .andExpect(jsonPath("$.params").value("budget"))
+            .andExpect(header().string("X-jhipsterSampleApplicationApp-error", "error.budgetexists"));
+    }
+
+    @Test
+    void testOtherDataIntegrityViolationIsNotTranslatedToBudgetExists() throws Exception {
+        mockMvc
+            .perform(get("/api/exception-translator-test/other-integrity-violation"))
+            .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.message").value(not("error.budgetexists")));
+    }
+
+    @Test
+    void testBudgetValidationExceptionIsTranslatedToBadRequestAlert() throws Exception {
+        mockMvc
+            .perform(get("/api/exception-translator-test/budget-validation"))
+            .andExpect(status().isBadRequest())
+            .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.message").value("error.labelnotfound"))
+            .andExpect(jsonPath("$.title").value("Bad Request"));
     }
 }

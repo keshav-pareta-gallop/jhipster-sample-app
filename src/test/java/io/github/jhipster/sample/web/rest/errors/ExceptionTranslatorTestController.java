@@ -2,7 +2,9 @@ package io.github.jhipster.sample.web.rest.errors;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import io.github.jhipster.sample.service.BudgetValidationException;
 import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -50,6 +52,25 @@ public class ExceptionTranslatorTestController {
     @GetMapping("/internal-server-error")
     public void internalServerError() {
         throw new RuntimeException();
+    }
+
+    @GetMapping("/budget-unique-violation")
+    public void budgetUniqueViolation() {
+        // H2 reports the constraint name in upper case; PostgreSQL in lower case
+        throw new DataIntegrityViolationException(
+            "could not execute statement",
+            new RuntimeException("Unique index or primary key violation: \"PUBLIC.UX_BUDGET__USER_LABEL_MONTH_INDEX_7 ON PUBLIC.BUDGET\"")
+        );
+    }
+
+    @GetMapping("/other-integrity-violation")
+    public void otherIntegrityViolation() {
+        throw new DataIntegrityViolationException("could not execute statement", new RuntimeException("fk_operation__bank_account_id"));
+    }
+
+    @GetMapping("/budget-validation")
+    public void budgetValidation() {
+        throw new BudgetValidationException("A budget needs an existing label", BudgetValidationException.LABEL_NOT_FOUND_KEY);
     }
 
     public static class TestDTO {

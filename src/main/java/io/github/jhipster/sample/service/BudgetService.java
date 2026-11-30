@@ -75,10 +75,12 @@ public class BudgetService {
     public Optional<Budget> update(Budget budget) {
         LOG.debug("Request to update Budget : {}", budget);
         return findVisible(budget.getId()).map(existing -> {
+            Label label = resolveLabel(budget.getLabel());
+            checkUnique(existing, label, budget.getMonth());
             existing.setMonth(budget.getMonth());
             existing.setLimitAmount(budget.getLimitAmount());
-            existing.setLabel(resolveLabel(budget.getLabel()));
-            return checkUniqueAndSave(existing);
+            existing.setLabel(label);
+            return budgetRepository.saveAndFlush(existing);
         });
     }
 
@@ -90,16 +92,15 @@ public class BudgetService {
     public Optional<Budget> partialUpdate(Budget budget) {
         LOG.debug("Request to partially update Budget : {}", budget);
         return findVisible(budget.getId()).map(existing -> {
-            if (budget.getMonth() != null) {
-                existing.setMonth(budget.getMonth());
-            }
+            Label label = budget.getLabel() != null ? resolveLabel(budget.getLabel()) : existing.getLabel();
+            String month = budget.getMonth() != null ? budget.getMonth() : existing.getMonth();
+            checkUnique(existing, label, month);
+            existing.setMonth(month);
+            existing.setLabel(label);
             if (budget.getLimitAmount() != null) {
                 existing.setLimitAmount(budget.getLimitAmount());
             }
-            if (budget.getLabel() != null) {
-                existing.setLabel(resolveLabel(budget.getLabel()));
-            }
-            return checkUniqueAndSave(existing);
+            return budgetRepository.saveAndFlush(existing);
         });
     }
 
@@ -173,18 +174,14 @@ public class BudgetService {
         return budgetRepository.findOneByIdAndUserLoginWithToOneRelationships(id, currentLogin());
     }
 
-    private Budget checkUniqueAndSave(Budget budget) {
-        if (
-            budgetRepository.existsByUserIdAndLabelIdAndMonthAndIdNot(
-                budget.getUser().getId(),
-                budget.getLabel().getId(),
-                budget.getMonth(),
-                budget.getId()
-            )
-        ) {
+    /**
+     * Uniqueness check for an update, run BEFORE the managed entity is modified: otherwise Hibernate would
+     * auto-flush the pending change ahead of this query and hit the unique constraint instead.
+     */
+    private void checkUnique(Budget existing, Label label, String month) {
+        if (budgetRepository.existsByUserIdAndLabelIdAndMonthAndIdNot(existing.getUser().getId(), label.getId(), month, existing.getId())) {
             throw BudgetValidationException.budgetExists();
         }
-        return budgetRepository.saveAndFlush(budget);
     }
 
     private Label resolveLabel(Label label) {
