@@ -3,6 +3,8 @@ package io.github.jhipster.sample.web.rest;
 import io.github.jhipster.sample.domain.BankAccount;
 import io.github.jhipster.sample.repository.BankAccountRepository;
 import io.github.jhipster.sample.service.BankAccountService;
+import io.github.jhipster.sample.service.StatementService;
+import io.github.jhipster.sample.service.dto.StatementDTO;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -39,9 +41,16 @@ public class BankAccountResource {
 
     private final BankAccountService bankAccountService;
 
-    public BankAccountResource(BankAccountRepository bankAccountRepository, BankAccountService bankAccountService) {
+    private final StatementService statementService;
+
+    public BankAccountResource(
+        BankAccountRepository bankAccountRepository,
+        BankAccountService bankAccountService,
+        StatementService statementService
+    ) {
         this.bankAccountRepository = bankAccountRepository;
         this.bankAccountService = bankAccountService;
+        this.statementService = statementService;
     }
 
     /**
@@ -157,6 +166,21 @@ public class BankAccountResource {
         LOG.debug("REST request to get BankAccount : {}", id);
         Optional<BankAccount> bankAccount = bankAccountService.findOne(id);
         return ResponseUtil.wrapOrNotFound(bankAccount);
+    }
+
+    /**
+     * {@code GET  /bank-accounts/:id/statement?month=YYYY-MM} : monthly statement of the "id" bankAccount.
+     *
+     * @param id the id of the bankAccount.
+     * @param month the month, {@code YYYY-MM}.
+     * @return {@code 200 (OK)} with the {@link StatementDTO}, {@code 400} on a missing/malformed month
+     * ({@code error.invalidmonth}), {@code 404} when the account is not accessible.
+     */
+    @GetMapping("/{id}/statement")
+    @Transactional(readOnly = true)
+    public StatementDTO getStatement(@PathVariable("id") Long id, @RequestParam(name = "month", required = false) String month) {
+        LOG.debug("REST request to get the statement of BankAccount {} for {}", id, month);
+        return statementService.statement(id, StatementService.parseMonth(month));
     }
 
     /**
