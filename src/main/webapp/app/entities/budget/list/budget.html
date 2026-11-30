@@ -51,6 +51,23 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col" class="text-end">
+              <span jhiTranslate="jhipsterSampleApplicationApp.budget.usage.spent">Spent</span>
+            </th>
+            <th scope="col" class="text-end">
+              <span jhiTranslate="jhipsterSampleApplicationApp.budget.usage.remaining">Remaining</span>
+            </th>
+            <th scope="col">
+              <span jhiTranslate="jhipsterSampleApplicationApp.budget.usage.percentUsed">Usage</span>
+            </th>
+            @if (isAdmin()) {
+              <th scope="col" jhiSortBy="user.login" data-cy="budgetOwnerHeader">
+                <div class="d-flex">
+                  <span jhiTranslate="jhipsterSampleApplicationApp.budget.user">Owner</span>
+                  <fa-icon class="p-1" icon="sort" />
+                </div>
+              </th>
+            }
             <th scope="col"></th>
           </tr>
         </thead>
@@ -62,6 +79,54 @@
               </td>
               <td>{{ budget.month }}</td>
               <td class="text-end">{{ budget.limitAmount | number: '1.2-2' }}</td>
+              @let usage = usageOf(budget);
+              <td class="text-end" data-cy="budgetSpent">
+                @if (usage) {
+                  {{ usage.spent | number: '1.2-2' }}
+                }
+              </td>
+              <td
+                class="text-end"
+                data-cy="budgetRemaining"
+                [class.text-danger]="usage && usage.remaining < 0"
+                [class.fw-bold]="usage && usage.remaining < 0"
+              >
+                @if (usage) {
+                  {{ usage.remaining | number: '1.2-2' }}
+                }
+              </td>
+              <td>
+                @if (usage) {
+                  <div class="d-flex align-items-center gap-2">
+                    <div
+                      class="progress flex-grow-1"
+                      style="min-width: 140px"
+                      role="progressbar"
+                      [attr.aria-valuenow]="usage.percentUsed"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    >
+                      <div
+                        class="progress-bar"
+                        data-cy="budgetProgress"
+                        [class]="progressClass(usage.percentUsed)"
+                        [style.width.%]="progressWidth(usage.percentUsed)"
+                      ></div>
+                    </div>
+                    <span
+                      class="small"
+                      style="min-width: 3.5em"
+                      data-cy="budgetPercent"
+                      [class.text-danger]="usage.percentUsed > 100"
+                      [class.fw-bold]="usage.percentUsed > 100"
+                      >{{ usage.percentUsed | number: '1.0-2' }}%</span
+                    >
+                  </div>
+                }
+              </td>
+              @if (isAdmin()) {
+                <td data-cy="budgetOwner">{{ budget.user?.login }}</td>
+              }
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/budget', budget.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
