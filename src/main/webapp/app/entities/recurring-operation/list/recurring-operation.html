@@ -1,0 +1,168 @@
+<div>
+  <h2 id="page-heading" data-cy="RecurringOperationHeading">
+    <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.home.title">Recurring Operations</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-recurring-operation"
+        [routerLink]="['/recurring-operation/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.home.createLabel">Create a new Recurring Operation</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (recurringOperations().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.home.notFound">No Recurring Operations found</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="bankAccount.name">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.bankAccount">Bank Account</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="description">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.description">Description</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="amount">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.amount">Amount</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="frequency">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.frequency">Frequency</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="startDate">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.startDate">Start Date</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="endDate">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.endDate">End Date</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="nextRunDate">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.nextRunDate">Next Run Date</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="active">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.active">Active</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody infinite-scroll (scrolled)="loadNextPage()" [infiniteScrollDisabled]="!hasMorePage()" [infiniteScrollDistance]="0">
+          @for (recurringOperation of recurringOperations(); track trackId(recurringOperation)) {
+            <tr data-cy="entityTable" [class.text-muted]="!recurringOperation.active">
+              <td>
+                <a [routerLink]="['/recurring-operation', recurringOperation.id, 'view']">{{ recurringOperation.id }}</a>
+              </td>
+              <td>
+                @if (recurringOperation.bankAccount) {
+                  <div>
+                    <a [routerLink]="['/bank-account', recurringOperation.bankAccount.id, 'view']">{{
+                      recurringOperation.bankAccount.name ?? recurringOperation.bankAccount.id
+                    }}</a>
+                  </div>
+                }
+              </td>
+              <td>{{ recurringOperation.description }}</td>
+              <td
+                data-cy="amount"
+                [class.text-danger]="(recurringOperation.amount ?? 0) < 0"
+                [class.text-success]="(recurringOperation.amount ?? 0) > 0"
+              >
+                {{ (recurringOperation.amount ?? 0) > 0 ? '+' : '' }}{{ recurringOperation.amount | number: '1.2-2' }}
+              </td>
+              <td>
+                @if (recurringOperation.frequency) {
+                  <span
+                    data-cy="frequency"
+                    [class]="'badge ' + frequencyBadgeClass(recurringOperation.frequency)"
+                    [jhiTranslate]="'jhipsterSampleApplicationApp.Frequency.' + recurringOperation.frequency"
+                    >{{ recurringOperation.frequency }}</span
+                  >
+                }
+              </td>
+              <td>{{ recurringOperation.startDate | formatMediumDate }}</td>
+              <td>{{ recurringOperation.endDate ? (recurringOperation.endDate | formatMediumDate) : '—' }}</td>
+              <td>{{ recurringOperation.nextRunDate | formatMediumDate }}</td>
+              <td data-cy="active">
+                @if (recurringOperation.active) {
+                  <fa-icon icon="check" class="text-success" />
+                } @else {
+                  <fa-icon icon="times" />
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a
+                    [routerLink]="['/recurring-operation', recurringOperation.id, 'view']"
+                    class="btn btn-info btn-sm"
+                    data-cy="entityDetailsButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a
+                    [routerLink]="['/recurring-operation', recurringOperation.id, 'edit']"
+                    class="btn btn-primary btn-sm"
+                    data-cy="entityEditButton"
+                  >
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="button" (click)="delete(recurringOperation)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

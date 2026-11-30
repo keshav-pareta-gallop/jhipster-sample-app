@@ -1,0 +1,81 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (recurringOperation(); as recurringOperationRef) {
+      <div>
+        <h2 data-cy="recurringOperationDetailsHeading">
+          <span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.detail.title">Recurring Operation</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.bankAccount">Bank Account</span></dt>
+          <dd>
+            @if (recurringOperationRef.bankAccount) {
+              <div>
+                <a [routerLink]="['/bank-account', recurringOperationRef.bankAccount.id, 'view']">{{
+                  recurringOperationRef.bankAccount.name ?? recurringOperationRef.bankAccount.id
+                }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.description">Description</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.description }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.amount">Amount</span></dt>
+          <dd>
+            <span [class.text-danger]="(recurringOperationRef.amount ?? 0) < 0">{{ recurringOperationRef.amount | number: '1.2-2' }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.frequency">Frequency</span></dt>
+          <dd>
+            <span [jhiTranslate]="'jhipsterSampleApplicationApp.Frequency.' + (recurringOperationRef.frequency ?? 'null')">{{
+              recurringOperationRef.frequency
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.startDate">Start Date</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.startDate | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.endDate">End Date</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.endDate | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.nextRunDate">Next Run Date</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.nextRunDate | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.active">Active</span></dt>
+          <dd>
+            <span>{{ recurringOperationRef.active }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.recurringOperation.label">Label</span></dt>
+          <dd>
+            @for (label of recurringOperationRef.labels; track $index; let last = $last) {
+              <span>
+                <a [routerLink]="['/label', label.id, 'view']">{{ label?.label }}</a
+                >{{ last ? '' : ', ' }}
+              </span>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/recurring-operation', recurringOperationRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

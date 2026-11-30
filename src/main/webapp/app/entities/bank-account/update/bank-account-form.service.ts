@@ -14,12 +14,13 @@ type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>
  */
 type BankAccountFormGroupInput = IBankAccount | PartialWithRequiredKeyOf<NewBankAccount>;
 
-type BankAccountFormDefaults = Pick<NewBankAccount, 'id'>;
+type BankAccountFormDefaults = Pick<NewBankAccount, 'id' | 'overdraftLimit'>;
 
 type BankAccountFormGroupContent = {
   id: FormControl<IBankAccount['id'] | NewBankAccount['id']>;
   name: FormControl<IBankAccount['name']>;
   balance: FormControl<IBankAccount['balance']>;
+  overdraftLimit: FormControl<IBankAccount['overdraftLimit']>;
   user: FormControl<IBankAccount['user']>;
 };
 
@@ -47,6 +48,9 @@ export class BankAccountFormService {
       balance: new FormControl(bankAccountRawValue.balance, {
         validators: [Validators.required],
       }),
+      overdraftLimit: new FormControl(bankAccountRawValue.overdraftLimit, {
+        validators: [Validators.required, Validators.min(0)],
+      }),
       user: new FormControl(bankAccountRawValue.user),
     });
   }
@@ -66,6 +70,7 @@ export class BankAccountFormService {
   private getFormDefaults(): BankAccountFormDefaults {
     return {
       id: null,
+      overdraftLimit: 0,
     };
   }
 }

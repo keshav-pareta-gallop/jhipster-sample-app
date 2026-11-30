@@ -10,7 +10,17 @@
         "adminAuthority": "Authority",
         "bankAccount": "Bank Account",
         "label": "Label",
-        "operation": "Operation"
+        "operation": "Operation",
+        "recurringOperation": "Recurring Operation",
+        "transfer": "Transfer",
+        "statement": "Statement",
+        "operationImport": "Operation import"
+      },
+      "banking": {
+        "main": "Banking",
+        "transfer": "Transfer",
+        "statement": "Statement",
+        "import": "Import operations"
       },
       "account": {
         "main": "Account",
@@ -143,7 +153,16 @@
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
-    }
+    },
+    "insufficientfunds": "Insufficient funds: this would take the balance below the overdraft limit.",
+    "accountnotfound": "Bank account not found.",
+    "sameaccount": "Source and target accounts must be different.",
+    "invalidmonth": "The month must use the format YYYY-MM.",
+    "daterange": "The end date must not be before the start date.",
+    "zeroamount": "The amount must not be zero.",
+    "invalidfile": "The file cannot be imported: use a UTF-8 CSV file of at most 1 MB with the header date,description,amount,labels.",
+    "invalidrows": "Some rows are not valid; fix them or leave them out of the import.",
+    "toomanyrows": "A CSV import is limited to 5,000 rows."
   },
   "footer": "This is your footer"
 }

@@ -51,6 +51,30 @@ describe('Alert Error Component', () => {
       expect(comp.alerts()[0].translationKey).toBe('error.url.not.found');
     });
 
+    it('should display the business error of a 404 problem', () => {
+      // GIVEN
+      eventManager.broadcast({
+        name: 'jhipsterSampleApplicationApp.httpError',
+        content: {
+          status: 404,
+          error: { status: 404, message: 'error.accountnotfound', detail: 'Bank account not found', params: 'bankAccount' },
+        },
+      });
+      // THEN
+      expect(comp.alerts()).toHaveLength(1);
+      expect(comp.alerts()[0].translationKey).toBe('error.accountnotfound');
+    });
+
+    it('should keep the generic 404 alert for http errors', () => {
+      // GIVEN
+      eventManager.broadcast({
+        name: 'jhipsterSampleApplicationApp.httpError',
+        content: { status: 404, error: { status: 404, message: 'error.http.404' } },
+      });
+      // THEN
+      expect(comp.alerts()[0].translationKey).toBe('error.url.not.found');
+    });
+
     it('should display an alert on generic error', () => {
       // GIVEN
       eventManager.broadcast({ name: 'jhipsterSampleApplicationApp.httpError', content: { error: { message: 'Error Message' } } });

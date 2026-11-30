@@ -49,7 +49,7 @@
     }
   ],
   "name": "RecurringOperation",
-  "pagination": "pagination",
+  "pagination": "infinite-scroll",
   "relationships": [
     {
       "otherEntityField": "name",

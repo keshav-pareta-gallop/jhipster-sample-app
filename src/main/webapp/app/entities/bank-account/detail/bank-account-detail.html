@@ -25,6 +25,10 @@
           <dd>
             <span>{{ bankAccountRef.balance }}</span>
           </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.overdraftLimit">Overdraft limit</span></dt>
+          <dd>
+            <span>{{ bankAccountRef.overdraftLimit }}</span>
+          </dd>
           <dt><span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.user">User</span></dt>
           <dd>
             <span>{{ bankAccountRef.user?.login }}</span>
@@ -38,6 +42,23 @@
         <button type="button" [routerLink]="['/bank-account', bankAccountRef.id, 'edit']" class="btn btn-primary">
           <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
         </button>
+
+        <a
+          [routerLink]="['/bank-account', bankAccountRef.id, 'statement']"
+          class="btn btn-sm btn-secondary ms-2"
+          data-cy="entityStatementButton"
+        >
+          <fa-icon icon="file-invoice" />&nbsp;<span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.statement">Statement</span>
+        </a>
+
+        <a
+          [routerLink]="['/operation-import']"
+          [queryParams]="{ accountId: bankAccountRef.id }"
+          class="btn btn-sm btn-secondary ms-1"
+          data-cy="entityImportButton"
+        >
+          <fa-icon icon="file-import" />&nbsp;<span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.import">Import</span>
+        </a>
       </div>
     }
   </div>

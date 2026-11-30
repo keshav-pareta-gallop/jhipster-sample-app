@@ -77,7 +77,66 @@
                   <span jhiTranslate="global.menu.entities.operation">Operation</span>
                 </a>
               </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/recurring-operation"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  (click)="collapseNavbar()"
+                  data-cy="recurringOperationMenuItem"
+                >
+                  <fa-icon icon="asterisk" [fixedWidth]="true" />
+                  <span jhiTranslate="global.menu.entities.recurringOperation">Recurring Operation</span>
+                </a>
+              </li>
               <!-- jhipster-needle-add-entity-to-menu - JHipster will add entities to the menu here -->
+            </ul>
+          </li>
+          <li ngbDropdown class="nav-item dropdown pointer" display="static" routerLinkActive="active" data-cy="banking">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="banking-menu">
+              <span>
+                <fa-icon icon="exchange-alt" />
+                <span jhiTranslate="global.menu.banking.main">Banking</span>
+              </span>
+            </a>
+            <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="banking-menu">
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/transfer"
+                  routerLinkActive="active"
+                  (click)="collapseNavbar()"
+                  data-cy="transferMenuItem"
+                >
+                  <fa-icon icon="exchange-alt" [fixedWidth]="true" />
+                  <span jhiTranslate="global.menu.banking.transfer">Transfer</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/statement"
+                  routerLinkActive="active"
+                  (click)="collapseNavbar()"
+                  data-cy="statementMenuItem"
+                >
+                  <fa-icon icon="file-invoice" [fixedWidth]="true" />
+                  <span jhiTranslate="global.menu.banking.statement">Statement</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  routerLink="/operation-import"
+                  routerLinkActive="active"
+                  (click)="collapseNavbar()"
+                  data-cy="operationImportMenuItem"
+                >
+                  <fa-icon icon="file-import" [fixedWidth]="true" />
+                  <span jhiTranslate="global.menu.banking.import">Import operations</span>
+                </a>
+              </li>
             </ul>
           </li>
         }

@@ -20,8 +20,14 @@
       "id": "ID",
       "name": "Name",
       "balance": "Balance",
+      "overdraftLimit": "Overdraft limit",
       "user": "User",
-      "operation": "Operation"
+      "operation": "Operation",
+      "help": {
+        "overdraftLimit": "How far below zero the balance may go (0 = no overdraft)."
+      },
+      "statement": "Statement",
+      "import": "Import"
     }
   }
 }

@@ -51,6 +51,12 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
+            <th scope="col" jhiSortBy="overdraftLimit">
+              <div class="d-flex">
+                <span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.overdraftLimit">Overdraft limit</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
             <th scope="col" jhiSortBy="user.login">
               <div class="d-flex">
                 <span jhiTranslate="jhipsterSampleApplicationApp.bankAccount.user">User</span>
@@ -68,10 +74,30 @@
               </td>
               <td>{{ bankAccount.name }}</td>
               <td>{{ bankAccount.balance }}</td>
+              <td>{{ bankAccount.overdraftLimit }}</td>
               <td>
                 {{ bankAccount.user?.login }}
               </td>
               <td class="text-end">
+                <div class="btn-group me-2">
+                  <a
+                    [routerLink]="['/bank-account', bankAccount.id, 'statement']"
+                    class="btn btn-secondary btn-sm"
+                    data-cy="entityStatementButton"
+                  >
+                    <fa-icon icon="file-invoice" />
+                    <span class="d-none d-md-inline" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.statement">Statement</span>
+                  </a>
+                  <a
+                    [routerLink]="['/operation-import']"
+                    [queryParams]="{ accountId: bankAccount.id }"
+                    class="btn btn-secondary btn-sm"
+                    data-cy="entityImportButton"
+                  >
+                    <fa-icon icon="file-import" />
+                    <span class="d-none d-md-inline" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.import">Import</span>
+                  </a>
+                </div>
                 <div class="btn-group">
                   <a [routerLink]="['/bank-account', bankAccount.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
                     <fa-icon icon="eye" />
