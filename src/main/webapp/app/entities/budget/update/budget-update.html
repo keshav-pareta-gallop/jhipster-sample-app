@@ -84,7 +84,10 @@
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
               @if (limitAmountRef.errors?.min) {
-                <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.budget.validation.limitPositive"
+                <small
+                  class="form-text text-danger"
+                  data-cy="limitAmountMinError"
+                  jhiTranslate="jhipsterSampleApplicationApp.budget.validation.limitPositive"
                   >Limit must be greater than 0.</small
                 >
               }
