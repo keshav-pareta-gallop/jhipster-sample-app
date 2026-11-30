@@ -159,8 +159,7 @@ public class BudgetService {
         if (isAdmin()) {
             return true;
         }
-        Optional<String> login = SecurityUtils.getCurrentUserLogin();
-        return budget.getUser() != null && login.isPresent() && login.get().equals(budget.getUser().getLogin());
+        return budget.getUser() != null && SecurityUtils.getCurrentUserLogin().filter(budget.getUser().getLogin()::equals).isPresent();
     }
 
     /**
