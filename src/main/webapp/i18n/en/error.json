@@ -18,6 +18,8 @@
     "csvinvalid": "The CSV file is invalid. Check the rows flagged in the preview.",
     "overdraftbelowbalance": "The overdraft limit cannot be lower than the current negative balance.",
     "negativeoverdraft": "The overdraft limit must be greater than or equal to 0.",
-    "bankaccountrequired": "A bank account you own is required."
+    "bankaccountrequired": "A bank account you own is required.",
+    "nonzeroamount": "The amount must be non-zero with at most 2 decimals.",
+    "invaliddaterange": "The end date must not be before the start date."
   }
 }

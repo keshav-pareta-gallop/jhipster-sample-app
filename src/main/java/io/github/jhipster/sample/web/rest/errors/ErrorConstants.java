@@ -15,6 +15,8 @@ public final class ErrorConstants {
     public static final String ERR_OVERDRAFT_BELOW_BALANCE = "error.overdraftbelowbalance";
     public static final String ERR_NEGATIVE_OVERDRAFT = "error.negativeoverdraft";
     public static final String ERR_BANK_ACCOUNT_REQUIRED = "error.bankaccountrequired";
+    public static final String ERR_NON_ZERO_AMOUNT = "error.nonzeroamount";
+    public static final String ERR_INVALID_DATE_RANGE = "error.invaliddaterange";
     public static final String PROBLEM_BASE_URL = "https://www.jhipster.tech/problem";
     public static final URI DEFAULT_TYPE = URI.create(PROBLEM_BASE_URL + "/problem-with-message");
     public static final URI CONSTRAINT_VIOLATION_TYPE = URI.create(PROBLEM_BASE_URL + "/constraint-violation");
