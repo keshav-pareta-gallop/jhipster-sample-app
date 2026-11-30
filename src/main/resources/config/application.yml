@@ -166,6 +166,11 @@ spring:
   output:
     ansi:
       console-available: true
+  servlet:
+    multipart:
+      # CSV imports are limited to 1 MB by OperationCsvImportService (clean 400); allow a little more at the HTTP layer
+      max-file-size: 2MB
+      max-request-size: 2MB
 
 server:
   servlet:
