@@ -1,0 +1,41 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "operationImport": {
+      "home": {
+        "title": "Import operations"
+      },
+      "imported": "{{ param }} operations imported",
+      "step": {
+        "upload": "1. Upload",
+        "preview": "2. Preview",
+        "done": "3. Done"
+      },
+      "account": "Bank Account",
+      "file": "CSV file",
+      "columns": "Columns: date,description,amount,labels",
+      "template": "Download template",
+      "preview": "Preview",
+      "filter": {
+        "all": "All",
+        "valid": "Valid",
+        "duplicates": "Duplicates",
+        "errors": "Errors"
+      },
+      "includeDuplicates": "Include duplicates",
+      "line": "Line",
+      "status": "Status",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "labels": "Labels",
+      "issues": "Issues",
+      "duplicateOfOperation": "Matches operation #{{ id }}",
+      "duplicateOfLine": "Same as line {{ line }}",
+      "duplicate": "Matches an existing operation",
+      "confirm": "Confirm import ({{ count }} rows)",
+      "errorsSkipped": "Rows with errors are never imported.",
+      "done": "{{ imported }} operations imported, {{ skipped }} skipped.",
+      "again": "Import another file"
+    }
+  }
+}

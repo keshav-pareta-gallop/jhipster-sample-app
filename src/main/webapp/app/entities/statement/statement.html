@@ -1,0 +1,206 @@
+<div>
+  <h2 id="page-heading" class="d-flex flex-wrap align-items-center gap-2" data-cy="StatementHeading">
+    <span jhiTranslate="jhipsterSampleApplicationApp.statement.home.title">Statement</span>
+
+    <div class="ms-auto d-flex flex-wrap gap-2">
+      <select
+        class="form-select w-auto"
+        data-cy="statementAccount"
+        aria-label="Bank account"
+        [value]="accountId() ?? ''"
+        (change)="selectAccount($any($event.target).value)"
+      >
+        @if (accountId() === null) {
+          <option value="" disabled jhiTranslate="jhipsterSampleApplicationApp.statement.chooseAccount">Choose an account</option>
+        }
+        @for (account of accounts(); track account.id) {
+          <option [value]="account.id" [selected]="account.id === accountId()">{{ account.name }}</option>
+        }
+      </select>
+
+      <div class="input-group w-auto">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          data-cy="statementPreviousMonth"
+          aria-label="Previous month"
+          (click)="previousMonth()"
+        >
+          ‹
+        </button>
+        <input
+          type="month"
+          class="form-control"
+          data-cy="statementMonth"
+          aria-label="Month"
+          [value]="month()"
+          (change)="changeMonth($any($event.target).value)"
+        />
+        <button type="button" class="btn btn-outline-secondary" data-cy="statementNextMonth" aria-label="Next month" (click)="nextMonth()">
+          ›
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        data-cy="statementExport"
+        [disabled]="accountId() === null || isExporting()"
+        (click)="exportCsv()"
+      >
+        <fa-icon icon="download" />
+        <span jhiTranslate="jhipsterSampleApplicationApp.statement.export">Export CSV</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  @if (accountsLoaded() && accounts().length === 0) {
+    <div class="alert alert-warning" data-cy="statementNoAccount" jhiTranslate="jhipsterSampleApplicationApp.statement.noAccount">
+      You have no bank account yet.
+    </div>
+  }
+
+  @if (statement(); as statementRef) {
+    <div class="row g-3 mb-4" data-cy="statementSummary">
+      <div class="col-6 col-md-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="jhipsterSampleApplicationApp.statement.opening">Opening balance</div>
+            <div class="h4 m-0" data-cy="statementOpening">{{ statementRef.openingBalance | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="jhipsterSampleApplicationApp.statement.credits">Credits</div>
+            <div class="h4 m-0 text-success" data-cy="statementCredits">+{{ statementRef.totalCredits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="jhipsterSampleApplicationApp.statement.debits">Debits</div>
+            <div class="h4 m-0 text-danger" data-cy="statementDebits">{{ statementRef.totalDebits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-primary">
+          <div class="card-body">
+            <div class="text-muted small" jhiTranslate="jhipsterSampleApplicationApp.statement.closing">Closing balance</div>
+            <div class="h4 m-0" data-cy="statementClosing">{{ statementRef.closingBalance | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <h5 jhiTranslate="jhipsterSampleApplicationApp.statement.operations">Operations</h5>
+        @if (rows().length === 0) {
+          <div class="alert alert-info" data-cy="statementEmpty" jhiTranslate="jhipsterSampleApplicationApp.statement.empty">
+            No operations in this month.
+          </div>
+        } @else {
+          <table class="table table-striped table-sm" data-cy="statementOperations">
+            <thead>
+              <tr>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.statement.date">Date</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.statement.description">Description</th>
+                <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.statement.labels">Labels</th>
+                <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.statement.amount">Amount</th>
+                <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.statement.balance">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.operation.id) {
+                <tr data-cy="statementOperation">
+                  <td>{{ day(row.operation) }}</td>
+                  <td>
+                    {{ row.operation.description }}
+                    @if (row.operation.recurringOperation) {
+                      <span class="badge bg-light text-dark border" jhiTranslate="jhipsterSampleApplicationApp.statement.recurring"
+                        >recurring</span
+                      >
+                    }
+                    @if (row.operation.transferRef) {
+                      <span class="badge bg-light text-dark border" jhiTranslate="jhipsterSampleApplicationApp.statement.transfer"
+                        >transfer</span
+                      >
+                    }
+                  </td>
+                  <td>{{ labelNames(row.operation) || '—' }}</td>
+                  <td class="text-end" [class.text-danger]="row.operation.amount < 0" [class.text-success]="row.operation.amount > 0">
+                    {{ row.operation.amount > 0 ? '+' : '' }}{{ row.operation.amount | number: '1.2-2' }}
+                  </td>
+                  <td class="text-end" data-cy="statementRunningBalance">{{ row.balance | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="col-lg-5">
+        <h5 jhiTranslate="jhipsterSampleApplicationApp.statement.byLabel">By label</h5>
+        <table class="table table-sm" data-cy="statementLabels">
+          <thead>
+            <tr>
+              <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.statement.label">Label</th>
+              <th scope="col" jhiTranslate="jhipsterSampleApplicationApp.statement.count">#</th>
+              <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.statement.credits">Credits</th>
+              <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.statement.debits">Debits</th>
+              <th scope="col" class="text-end" jhiTranslate="jhipsterSampleApplicationApp.statement.net">Net</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (total of statementRef.labelTotals; track total.labelId ?? total.label) {
+              <tr data-cy="statementLabelTotal" [class.text-muted]="total.labelId === null">
+                <td>
+                  @if (total.labelId === null) {
+                    <span jhiTranslate="jhipsterSampleApplicationApp.statement.unlabelled">Unlabelled</span>
+                  } @else {
+                    <span>{{ total.label }}</span>
+                  }
+                  @if (total.debits < 0) {
+                    <div class="progress" style="height: 4px" data-cy="statementDebitShare">
+                      <div
+                        class="progress-bar"
+                        role="progressbar"
+                        [class.bg-danger]="total.labelId !== null"
+                        [class.bg-secondary]="total.labelId === null"
+                        [style.width.%]="debitShare(total)"
+                        [attr.aria-valuenow]="debitShare(total)"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      ></div>
+                    </div>
+                  }
+                </td>
+                <td>{{ total.count }}</td>
+                <td class="text-end" [class.text-success]="total.credits > 0">{{ total.credits | number: '1.2-2' }}</td>
+                <td class="text-end" [class.text-danger]="total.debits < 0">{{ -total.debits | number: '1.2-2' }}</td>
+                <td class="text-end" [class.text-danger]="total.net < 0" [class.text-success]="total.net > 0">
+                  {{ total.net | number: '1.2-2' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="text-muted" jhiTranslate="jhipsterSampleApplicationApp.statement.empty">
+                  No operations in this month.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="form-text" jhiTranslate="jhipsterSampleApplicationApp.statement.labelNote">
+          Operations with several labels count toward each label, so label totals may add up to more than the net change.
+        </div>
+      </div>
+    </div>
+  }
+</div>

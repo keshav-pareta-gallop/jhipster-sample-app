@@ -1,0 +1,31 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "statement": {
+      "home": {
+        "title": "Statement"
+      },
+      "chooseAccount": "Choose an account",
+      "noAccount": "You have no bank account yet.",
+      "export": "Export CSV",
+      "opening": "Opening balance",
+      "credits": "Credits",
+      "debits": "Debits",
+      "closing": "Closing balance",
+      "operations": "Operations",
+      "empty": "No operations in this month.",
+      "date": "Date",
+      "description": "Description",
+      "labels": "Labels",
+      "amount": "Amount",
+      "balance": "Balance",
+      "recurring": "recurring",
+      "transfer": "transfer",
+      "byLabel": "By label",
+      "label": "Label",
+      "count": "#",
+      "net": "Net",
+      "unlabelled": "Unlabelled",
+      "labelNote": "Operations with several labels count toward each label, so label totals may add up to more than the net change."
+    }
+  }
+}
