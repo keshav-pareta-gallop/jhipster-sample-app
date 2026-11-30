@@ -10,7 +10,8 @@
         "adminAuthority": "Authority",
         "bankAccount": "Bank Account",
         "label": "Label",
-        "operation": "Operation"
+        "operation": "Operation",
+        "budget": "Budget"
       },
       "account": {
         "main": "Account",
@@ -140,6 +141,8 @@
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
     "idnotfound": "ID cannot be found",
+    "budgetexists": "A budget for this label and month already exists",
+    "labelnotfound": "The selected label does not exist",
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""

@@ -1,0 +1,96 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (budget(); as budgetRef) {
+      <div>
+        <h2 data-cy="budgetDetailsHeading">
+          <span jhiTranslate="jhipsterSampleApplicationApp.budget.detail.title">Budget</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ budgetRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.budget.label">Label</span></dt>
+          <dd>
+            @if (budgetRef.label) {
+              <a [routerLink]="['/label', budgetRef.label.id, 'view']">{{ budgetRef.label.label }}</a>
+            }
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.budget.month">Month</span></dt>
+          <dd>
+            <span>{{ budgetRef.month }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.budget.limitAmount">Limit</span></dt>
+          <dd>
+            <span>{{ budgetRef.limitAmount | number: '1.2-2' }}</span>
+          </dd>
+          <dt><span jhiTranslate="jhipsterSampleApplicationApp.budget.user">Owner</span></dt>
+          <dd>
+            <span>{{ budgetRef.user?.login }}</span>
+          </dd>
+        </dl>
+
+        @if (usage(); as usageRef) {
+          <div class="card mb-3" data-cy="budgetUsageSummary">
+            <div class="card-body">
+              <h5 class="card-title" jhiTranslate="jhipsterSampleApplicationApp.budget.usage.title">Usage</h5>
+              <dl class="row mb-2">
+                <dt class="col-sm-4" jhiTranslate="jhipsterSampleApplicationApp.budget.limitAmount">Limit</dt>
+                <dd class="col-sm-8 mb-1" data-cy="budgetLimit">{{ usageRef.limit | number: '1.2-2' }}</dd>
+                <dt class="col-sm-4" jhiTranslate="jhipsterSampleApplicationApp.budget.usage.spent">Spent</dt>
+                <dd class="col-sm-8 mb-1" data-cy="budgetSpent">{{ usageRef.spent | number: '1.2-2' }}</dd>
+                <dt class="col-sm-4" jhiTranslate="jhipsterSampleApplicationApp.budget.usage.remaining">Remaining</dt>
+                <dd
+                  class="col-sm-8 mb-1"
+                  data-cy="budgetRemaining"
+                  [class.text-danger]="usageRef.remaining < 0"
+                  [class.fw-bold]="usageRef.remaining < 0"
+                >
+                  {{ usageRef.remaining | number: '1.2-2' }}
+                </dd>
+              </dl>
+              <div class="d-flex align-items-center gap-2">
+                <div
+                  class="progress flex-grow-1"
+                  role="progressbar"
+                  [attr.aria-valuenow]="usageRef.percentUsed"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  <div
+                    class="progress-bar"
+                    data-cy="budgetProgress"
+                    [class]="progressClass(usageRef.percentUsed)"
+                    [style.width.%]="progressWidth(usageRef.percentUsed)"
+                  ></div>
+                </div>
+                <span
+                  class="small"
+                  data-cy="budgetPercent"
+                  [class.text-danger]="usageRef.percentUsed > 100"
+                  [class.fw-bold]="usageRef.percentUsed > 100"
+                  >{{ usageRef.percentUsed | number: '1.0-2' }}%</span
+                >
+              </div>
+            </div>
+          </div>
+        }
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/budget', budgetRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

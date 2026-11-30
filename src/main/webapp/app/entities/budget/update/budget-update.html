@@ -1,0 +1,116 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-budget-heading"
+        data-cy="BudgetCreateUpdateHeading"
+        jhiTranslate="jhipsterSampleApplicationApp.budget.home.createOrEditLabel"
+      >
+        Create or edit a Budget
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let labelRef = editForm.get('label')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_label" jhiTranslate="jhipsterSampleApplicationApp.budget.label">Label</label>
+          <select class="form-select" id="field_label" data-cy="label" name="label" formControlName="label" [compareWith]="compareLabel">
+            @if (!labelRef.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (labelOption of labelsSharedCollection(); track $index) {
+              <option [ngValue]="labelOption">{{ labelOption.label }}</option>
+            }
+          </select>
+          @if (labelRef.invalid && (labelRef.dirty || labelRef.touched)) {
+            <div>
+              @if (labelRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let monthRef = editForm.get('month')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_month" jhiTranslate="jhipsterSampleApplicationApp.budget.month">Month</label>
+          <input
+            type="month"
+            class="form-control"
+            name="month"
+            id="field_month"
+            data-cy="month"
+            formControlName="month"
+            placeholder="YYYY-MM"
+          />
+          @if (monthRef.invalid && (monthRef.dirty || monthRef.touched)) {
+            <div>
+              @if (monthRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (monthRef.errors?.pattern) {
+                <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.budget.validation.monthFormat"
+                  >Month must be in YYYY-MM format.</small
+                >
+              }
+            </div>
+          }
+        </div>
+
+        @let limitAmountRef = editForm.get('limitAmount')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_limitAmount" jhiTranslate="jhipsterSampleApplicationApp.budget.limitAmount">Limit</label>
+          <input
+            type="number"
+            step="0.01"
+            [min]="limitMin"
+            class="form-control"
+            name="limitAmount"
+            id="field_limitAmount"
+            data-cy="limitAmount"
+            formControlName="limitAmount"
+          />
+          @if (limitAmountRef.invalid && (limitAmountRef.dirty || limitAmountRef.touched)) {
+            <div>
+              @if (limitAmountRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              @if (limitAmountRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="jhipsterSampleApplicationApp.budget.validation.limitPositive"
+                  >Limit must be greater than 0.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!limitAmountRef.errors?.number" jhiTranslate="entity.validation.number"
+                >This field should be a number.</small
+              >
+            </div>
+          }
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

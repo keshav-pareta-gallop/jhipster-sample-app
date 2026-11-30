@@ -1,0 +1,27 @@
+@if (budget) {
+  <form name="deleteForm" (ngSubmit)="confirmDelete(budget.id)">
+    <div class="modal-header">
+      <h4 class="modal-title" data-cy="budgetDeleteDialogHeading" jhiTranslate="entity.delete.title">Confirm delete operation</h4>
+    </div>
+
+    <div class="modal-body">
+      <jhi-alert-error />
+      <!-- The label text is user data: it is rendered with Angular interpolation (escaped), not inside the innerHTML translation. -->
+      <p id="jhi-delete-budget-heading">
+        <span jhiTranslate="jhipsterSampleApplicationApp.budget.delete.question">Are you sure you want to delete Budget for</span>
+        <b data-cy="budgetDeleteTarget">{{ budget.label?.label }} &ndash; {{ budget.month }}</b
+        >?
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-cy="entityConfirmDeleteCancelButton" (click)="cancel()">
+        <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+      </button>
+
+      <button id="jhi-confirm-delete-budget" data-cy="entityConfirmDeleteButton" type="submit" class="btn btn-danger">
+        <fa-icon icon="times" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
+      </button>
+    </div>
+  </form>
+}
