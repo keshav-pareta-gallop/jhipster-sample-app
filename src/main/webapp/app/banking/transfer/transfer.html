@@ -1,0 +1,125 @@
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <h2 id="transfer-heading" data-cy="transferHeading">
+      <fa-icon icon="right-left" /> <span jhiTranslate="banking.transfer.heading">Transfer between my accounts</span>
+    </h2>
+
+    @if (success(); as ok) {
+      <div class="alert alert-success" role="status" data-cy="transferResult">
+        <fa-icon icon="circle-check" />
+        <span
+          jhiTranslate="banking.transfer.success"
+          [translateValues]="{ amount: (ok.amount | number: '1.2-2'), from: ok.from.name, to: ok.to.name }"
+          >Transferred {{ ok.amount | number: '1.2-2' }} from {{ ok.from.name }} to {{ ok.to.name }}.</span
+        >
+        <br />
+        <small>
+          <span jhiTranslate="banking.transfer.newBalances">New balances:</span>
+          {{ ok.from.name }} <span data-cy="transferFromBalance">{{ ok.result.fromBalance | number: '1.2-2' }}</span> · {{ ok.to.name }}
+          <span data-cy="transferToBalance">{{ ok.result.toBalance | number: '1.2-2' }}</span> ·
+          <span jhiTranslate="banking.transfer.reference">ref</span> <code data-cy="transferRef">{{ ok.result.transferRef }}</code>
+        </small>
+      </div>
+    }
+    @if (error(); as err) {
+      <div class="alert alert-danger" role="alert" data-cy="transferResult" id="transfer-error">
+        <fa-icon icon="circle-exclamation" /> <span data-cy="transferError">{{ err.message }}</span>
+        @if (err.detail) {
+          <br /><small>{{ err.detail }}</small>
+        }
+        <br /><small jhiTranslate="banking.transfer.nothingMoved">Nothing was moved.</small>
+      </div>
+    }
+
+    <form class="card" name="transferForm" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label" for="field_from" jhiTranslate="banking.transfer.from">From account</label>
+          <select
+            class="form-select"
+            id="field_from"
+            data-cy="transferFrom"
+            formControlName="fromAccountId"
+            aria-describedby="field_from_info"
+          >
+            @for (account of accounts(); track account.id) {
+              <option [ngValue]="account.id">{{ account.name }} — {{ account.balance | number: '1.2-2' }}</option>
+            }
+          </select>
+          @if (fromAccount(); as from) {
+            <div class="form-text" id="field_from_info" data-cy="transferAvailable">
+              <span
+                jhiTranslate="banking.transfer.available"
+                [translateValues]="{
+                  available: (available(from) | number: '1.2-2'),
+                  balance: (from.balance | number: '1.2-2'),
+                  overdraft: (from.overdraftLimit ?? 0 | number: '1.2-2'),
+                }"
+                >Available {{ available(from) | number: '1.2-2' }} (balance {{ from.balance | number: '1.2-2' }} + overdraft
+                {{ from.overdraftLimit ?? 0 | number: '1.2-2' }})</span
+              >
+            </div>
+          }
+        </div>
+
+        <div class="text-center text-muted mb-2" aria-hidden="true"><fa-icon icon="arrow-down" /></div>
+
+        @let toRef = form.controls.toAccountId;
+        <div class="mb-3">
+          <label class="form-label" for="field_to" jhiTranslate="banking.transfer.to">To account</label>
+          <select class="form-select" id="field_to" data-cy="transferTo" formControlName="toAccountId" aria-describedby="field_to_error">
+            <option [ngValue]="null" jhiTranslate="banking.transfer.selectAccount">Select an account…</option>
+            @for (account of toAccounts(); track account.id) {
+              <option [ngValue]="account.id">{{ account.name }} — {{ account.balance | number: '1.2-2' }}</option>
+            }
+          </select>
+          @if (toRef.invalid && (toRef.dirty || toRef.touched)) {
+            <small id="field_to_error" class="form-text text-danger" jhiTranslate="entity.validation.required"
+              >This field is required.</small
+            >
+          }
+        </div>
+
+        @let amountRef = form.controls.amount;
+        <div class="mb-3">
+          <label class="form-label" for="field_amount" jhiTranslate="banking.transfer.amount">Amount</label>
+          <input
+            class="form-control"
+            id="field_amount"
+            type="number"
+            step="0.01"
+            min="0.01"
+            data-cy="transferAmount"
+            formControlName="amount"
+            placeholder="0.00"
+            aria-describedby="field_amount_error"
+          />
+          @if (amountRef.invalid && (amountRef.dirty || amountRef.touched)) {
+            <small id="field_amount_error" class="form-text text-danger" jhiTranslate="error.invalidamount"
+              >The amount must be greater than 0 with at most 2 decimals.</small
+            >
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_description"
+            ><span jhiTranslate="banking.transfer.description">Description</span>
+            <small class="text-muted" jhiTranslate="banking.optional">(optional)</small></label
+          >
+          <input
+            class="form-control"
+            id="field_description"
+            data-cy="transferDescription"
+            formControlName="description"
+            maxlength="255"
+            placeholder="Monthly savings"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" data-cy="transferSubmit" [disabled]="form.invalid || isSaving()">
+          <fa-icon icon="paper-plane" /> <span jhiTranslate="banking.transfer.submit">Transfer</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

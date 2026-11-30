@@ -10,7 +10,15 @@
         "adminAuthority": "Authority",
         "bankAccount": "Bank Account",
         "label": "Label",
-        "operation": "Operation"
+        "operation": "Operation",
+        "recurringOperation": "Recurring Operation"
+      },
+      "banking": {
+        "main": "Banking",
+        "recurringOperations": "Recurring Operations",
+        "transfer": "Transfer",
+        "statement": "Statement",
+        "import": "Import CSV"
       },
       "account": {
         "main": "Account",

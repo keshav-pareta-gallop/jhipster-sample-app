@@ -26,6 +26,26 @@ const routes: Routes = [
     title: 'jhipsterSampleApplicationApp.operation.home.title',
     loadChildren: () => import('./operation/operation.routes'),
   },
+  {
+    path: 'recurring-operation',
+    title: 'jhipsterSampleApplicationApp.recurringOperation.home.title',
+    loadChildren: () => import('./recurring-operation/recurring-operation.routes'),
+  },
+  {
+    path: 'transfer',
+    title: 'banking.transfer.title',
+    loadChildren: () => import('app/banking/transfer/transfer.routes'),
+  },
+  {
+    path: 'statement',
+    title: 'banking.statement.title',
+    loadChildren: () => import('app/banking/statement/statement.routes'),
+  },
+  {
+    path: 'import',
+    title: 'banking.import.title',
+    loadChildren: () => import('app/banking/csv-import/csv-import.routes'),
+  },
   // jhipster-needle-add-entity-route - JHipster will add entity modules routes here
 ];
 

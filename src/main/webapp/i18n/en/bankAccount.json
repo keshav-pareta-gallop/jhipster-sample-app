@@ -20,6 +20,9 @@
       "id": "ID",
       "name": "Name",
       "balance": "Balance",
+      "overdraftLimit": "Overdraft Limit",
+      "statement": "Statement",
+      "importCsv": "Import CSV",
       "user": "User",
       "operation": "Operation"
     }

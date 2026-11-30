@@ -1,0 +1,44 @@
+{
+  "jhipsterSampleApplicationApp": {
+    "recurringOperation": {
+      "home": {
+        "title": "Recurring Operations",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Recurring Operation",
+        "createOrEditLabel": "Create or edit a Recurring Operation",
+        "notFound": "No Recurring Operations found",
+        "allAccounts": "All my accounts"
+      },
+      "created": "A new Recurring Operation is created with identifier {{ param }}",
+      "updated": "A Recurring Operation is updated with identifier {{ param }}",
+      "deleted": "A Recurring Operation is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Recurring Operation {{ id }}? Already posted operations are kept."
+      },
+      "detail": {
+        "title": "Recurring Operation"
+      },
+      "id": "ID",
+      "amount": "Amount",
+      "amountHelp": "Negative = debit, positive = credit.",
+      "description": "Description",
+      "frequency": "Frequency",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "optional": "(optional)",
+      "nextRunDate": "Next Run Date",
+      "active": "Active",
+      "bankAccount": "Bank Account",
+      "label": "Label",
+      "status": {
+        "active": "Active",
+        "paused": "Paused"
+      },
+      "pastWarning": "Start date is in the past: {{ count }} past occurrence(s) will be posted on the next run.",
+      "validation": {
+        "amount": "Amount must be non-zero with at most 2 decimals.",
+        "dateRange": "End date must be on or after start date."
+      }
+    }
+  }
+}

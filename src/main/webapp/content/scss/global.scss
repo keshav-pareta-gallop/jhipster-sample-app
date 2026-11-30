@@ -233,4 +233,37 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
     }
   }
 }
+/* banking: signed amounts, label bars, summary cards, import wizard steps */
+.amount-pos {
+  color: #198754;
+  font-weight: 600;
+}
+.amount-neg {
+  color: #dc3545;
+  font-weight: 600;
+}
+.label-bar {
+  height: 8px;
+  background: #e9ecef;
+  border-radius: 2px;
+  > span {
+    display: block;
+    height: 8px;
+    border-radius: 2px;
+  }
+}
+.summary-card .value {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.wizard-step {
+  padding: 0.35rem 0.8rem;
+  border-radius: 1rem;
+  background: #e9ecef;
+  font-size: 0.85rem;
+  &.on {
+    background: #0d6efd;
+    color: #fff;
+  }
+}
 /* jhipster-needle-scss-add-main JHipster will add new css style */
