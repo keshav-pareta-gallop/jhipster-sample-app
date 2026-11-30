@@ -9,6 +9,12 @@
       "500": "Internal server error."
     },
     "concurrencyFailure": "Another user modified this data at the same time as you. Your changes were rejected.",
-    "validation": "Validation error on the server."
+    "validation": "Validation error on the server.",
+    "insufficientfunds": "Insufficient funds: this operation would take the balance below the overdraft limit.",
+    "sameaccount": "The source and target accounts must be different.",
+    "differentowners": "Transfers are only possible between accounts of the same user.",
+    "invalidamount": "The amount must be greater than 0 with at most 2 decimals.",
+    "invalidmonth": "The month must be in the format YYYY-MM.",
+    "csvinvalid": "The CSV file is invalid. Check the rows flagged in the preview."
   }
 }

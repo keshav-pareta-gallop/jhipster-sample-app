@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JHipster Bank – Banking</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+:root{--bs-border-radius:.15rem}
+body{background:#fff}
+.navbar-title{font-weight:600}
+.amount-pos{color:#198754;font-weight:600}.amount-neg{color:#dc3545;font-weight:600}
+.screen{display:none}.screen.active{display:block}
+.bar{height:8px;background:#e9ecef;border-radius:2px}.bar>span{display:block;height:8px;border-radius:2px}
+.summary-card .value{font-size:1.4rem;font-weight:600}
+.step{padding:.35rem .8rem;border-radius:1rem;background:#e9ecef;font-size:.85rem}.step.on{background:#0d6efd;color:#fff}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-dark navbar-expand-md bg-dark">
+ <div class="container-fluid">
+  <a class="navbar-brand" href="#"><i class="fa fa-building-columns me-2"></i><span class="navbar-title">JHipster Bank</span> <small class="text-secondary ms-1">v0.0.1</small></a>
+  <ul class="navbar-nav ms-auto">
+   <li class="nav-item"><a class="nav-link" href="#"><i class="fa fa-home"></i> Home</a></li>
+   <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="fa fa-th-list"></i> Entities</a>
+    <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="#">Bank Account</a></li><li><a class="dropdown-item" href="#">Label</a></li><li><a class="dropdown-item" href="#">Operation</a></li><li><a class="dropdown-item" href="#" data-go="recurring">Recurring Operation</a></li></ul></li>
+   <li class="nav-item dropdown"><a class="nav-link dropdown-toggle active" href="#" data-bs-toggle="dropdown"><i class="fa fa-wallet"></i> Banking</a>
+    <ul class="dropdown-menu dropdown-menu-end">
+     <li><a class="dropdown-item" href="#" data-go="recurring"><i class="fa fa-rotate fa-fw"></i> Recurring Operations</a></li>
+     <li><a class="dropdown-item" href="#" data-go="transfer"><i class="fa fa-right-left fa-fw"></i> Transfer</a></li>
+     <li><a class="dropdown-item" href="#" data-go="statement"><i class="fa fa-file-invoice-dollar fa-fw"></i> Statement</a></li>
+     <li><a class="dropdown-item" href="#" data-go="import"><i class="fa fa-file-import fa-fw"></i> Import CSV</a></li>
+    </ul></li>
+   <li class="nav-item"><a class="nav-link" href="#"><i class="fa fa-user"></i> user</a></li>
+  </ul>
+ </div>
+</nav>
+
+<div class="container-fluid py-3">
+ <ul class="nav nav-pills mb-3 small" id="protoNav">
+  <li class="nav-item"><a class="nav-link active" href="#" data-go="recurring">Recurring list</a></li>
+  <li class="nav-item"><a class="nav-link" href="#" data-go="recurringForm">Recurring form</a></li>
+  <li class="nav-item"><a class="nav-link" href="#" data-go="transfer">Transfer</a></li>
+  <li class="nav-item"><a class="nav-link" href="#" data-go="statement">Statement</a></li>
+  <li class="nav-item"><a class="nav-link" href="#" data-go="import">Import CSV</a></li>
+ </ul>
+
+ <!-- RECURRING LIST -->
+ <div class="screen active" id="recurring">
+  <h2 data-cy="recurringOperationHeading" class="d-flex align-items-center">Recurring Operations
+   <div class="ms-auto d-flex gap-2">
+    <select class="form-select form-select-sm" style="width:auto"><option>All my accounts</option><option>Current account</option><option>Savings</option></select>
+    <button class="btn btn-info btn-sm"><i class="fa fa-sync"></i> Refresh list</button>
+    <button class="btn btn-primary btn-sm" data-cy="entityCreateButton" data-go="recurringForm"><i class="fa fa-plus"></i> Create a new Recurring Operation</button>
+   </div></h2>
+  <div class="alert alert-success py-2" id="recAlert" style="display:none"></div>
+  <div class="table-responsive"><table class="table table-striped align-middle">
+   <thead><tr><th>ID <i class="fa fa-sort small"></i></th><th>Account</th><th>Description</th><th>Labels</th><th class="text-end">Amount</th><th>Frequency</th><th>Start</th><th>End</th><th>Next run <i class="fa fa-sort small"></i></th><th>Active</th><th></th></tr></thead>
+   <tbody id="recBody"></tbody>
+  </table></div>
+  <div class="d-flex justify-content-between small text-muted"><span>Showing 1 - 4 of 4 items.</span><ul class="pagination pagination-sm mb-0"><li class="page-item disabled"><a class="page-link">«</a></li><li class="page-item active"><a class="page-link">1</a></li><li class="page-item disabled"><a class="page-link">»</a></li></ul></div>
+ </div>
+
+ <!-- RECURRING FORM -->
+ <div class="screen" id="recurringForm">
+  <div class="row justify-content-center"><div class="col-lg-8">
+   <h2>Create or edit a Recurring Operation</h2>
+   <form id="recForm" novalidate>
+    <div class="mb-3"><label class="form-label">Bank Account</label><select class="form-select" id="fAccount" required><option value="">—</option><option>Current account</option><option>Savings</option></select><div class="form-text text-danger d-none" id="eAccount">This field is required.</div></div>
+    <div class="row"><div class="col-md-4 mb-3"><label class="form-label">Amount</label><input class="form-control" id="fAmount" type="number" step="0.01" placeholder="-950.00"><div class="form-text">Negative = debit, positive = credit.</div><div class="form-text text-danger d-none" id="eAmount">Amount must be non-zero with at most 2 decimals.</div></div>
+     <div class="col-md-8 mb-3"><label class="form-label">Description</label><input class="form-control" id="fDesc" maxlength="255" placeholder="Rent"><div class="form-text text-danger d-none" id="eDesc">This field is required.</div></div></div>
+    <div class="row"><div class="col-md-4 mb-3"><label class="form-label">Frequency</label><select class="form-select" id="fFreq"><option>MONTHLY</option><option>WEEKLY</option><option>DAILY</option></select></div>
+     <div class="col-md-4 mb-3"><label class="form-label">Start date</label><input type="date" class="form-control" id="fStart" value="2026-09-01"></div>
+     <div class="col-md-4 mb-3"><label class="form-label">End date <small class="text-muted">(optional)</small></label><input type="date" class="form-control" id="fEnd"><div class="form-text text-danger d-none" id="eEnd">End date must be on or after start date.</div></div></div>
+    <div class="alert alert-warning py-2 small" id="pastWarn"><i class="fa fa-clock-rotate-left"></i> Start date is in the past: <b id="pastN">3</b> past occurrence(s) will be posted on the next run.</div>
+    <div class="mb-3"><label class="form-label">Labels</label><select class="form-select" multiple size="3"><option selected>Housing</option><option>Utilities</option><option>Salary</option><option>Groceries</option></select></div>
+    <div class="form-check mb-3"><input class="form-check-input" type="checkbox" checked id="fActive"><label class="form-check-label" for="fActive">Active</label></div>
+    <button type="button" class="btn btn-secondary" data-go="recurring"><i class="fa fa-ban"></i> Cancel</button>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
+   </form>
+  </div></div>
+ </div>
+
+ <!-- TRANSFER -->
+ <div class="screen" id="transfer">
+  <div class="row justify-content-center"><div class="col-lg-6">
+   <h2><i class="fa fa-right-left"></i> Transfer between my accounts</h2>
+   <div id="tResult"></div>
+   <div class="card"><div class="card-body">
+    <div class="mb-3"><label class="form-label">From account</label><select class="form-select" id="tFrom" data-cy="transferFrom"></select><div class="form-text" id="tFromInfo"></div></div>
+    <div class="text-center text-muted mb-2"><i class="fa fa-arrow-down"></i></div>
+    <div class="mb-3"><label class="form-label">To account</label><select class="form-select" id="tTo" data-cy="transferTo"></select></div>
+    <div class="mb-3"><label class="form-label">Amount</label><div class="input-group"><span class="input-group-text">€</span><input class="form-control" id="tAmount" type="number" step="0.01" min="0.01" data-cy="transferAmount" placeholder="0.00"></div></div>
+    <div class="mb-3"><label class="form-label">Description <small class="text-muted">(optional)</small></label><input class="form-control" id="tDesc" placeholder="Monthly savings"></div>
+    <button class="btn btn-primary w-100" id="tSubmit" data-cy="transferSubmit"><i class="fa fa-paper-plane"></i> Transfer</button>
+   </div></div>
+  </div></div>
+ </div>
+
+ <!-- STATEMENT -->
+ <div class="screen" id="statement">
+  <h2 class="d-flex align-items-center flex-wrap gap-2"><span><i class="fa fa-file-invoice-dollar"></i> Statement</span>
+   <div class="ms-auto d-flex gap-2 align-items-center">
+    <select class="form-select form-select-sm" style="width:auto" id="sAccount"><option value="1">Current account</option><option value="2">Savings</option></select>
+    <button class="btn btn-outline-secondary btn-sm" id="sPrev"><i class="fa fa-chevron-left"></i></button>
+    <input type="month" class="form-control form-control-sm" style="width:auto" id="sMonth" value="2026-11" data-cy="statementMonth">
+    <button class="btn btn-outline-secondary btn-sm" id="sNext"><i class="fa fa-chevron-right"></i></button>
+    <button class="btn btn-success btn-sm" id="sExport" data-cy="exportCsv"><i class="fa fa-file-csv"></i> Export CSV</button>
+   </div></h2>
+  <div class="alert alert-info py-2 small" id="sExportMsg" style="display:none"></div>
+  <div class="row g-3 mb-3" id="sCards"></div>
+  <div class="row g-3">
+   <div class="col-lg-4"><div class="card"><div class="card-header fw-semibold">Totals per label</div><div class="card-body" data-cy="labelBreakdown" id="sLabels"></div><div class="card-footer small text-muted">Operations with several labels count toward each label.</div></div></div>
+   <div class="col-lg-8"><div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Date</th><th>Description</th><th>Labels</th><th>Source</th><th class="text-end">Amount</th></tr></thead><tbody id="sOps"></tbody></table></div></div>
+  </div>
+ </div>
+
+ <!-- IMPORT -->
+ <div class="screen" id="import">
+  <h2><i class="fa fa-file-import"></i> Import operations from CSV</h2>
+  <div class="d-flex gap-2 mb-3"><span class="step on" id="st1">1. Choose file</span><span class="step" id="st2">2. Preview &amp; validate</span><span class="step" id="st3">3. Done</span></div>
+  <div id="iStep1" class="card"><div class="card-body">
+   <div class="row"><div class="col-md-4 mb-3"><label class="form-label">Bank account</label><select class="form-select"><option>Current account</option><option>Savings</option></select></div>
+    <div class="col-md-8 mb-3"><label class="form-label">CSV file</label><input type="file" class="form-control" accept=".csv" id="iFile" data-cy="importFile"><div class="form-text">Header <code>date;description;amount;labels</code> · dates <code>yyyy-MM-dd</code> · labels separated by <code>|</code> · max 1 MB / 1 000 rows · <a href="#">download sample</a></div></div></div>
+   <button class="btn btn-primary" id="iPreview" disabled><i class="fa fa-magnifying-glass"></i> Preview</button>
+  </div></div>
+  <div id="iStep2" style="display:none">
+   <div class="d-flex gap-3 align-items-center mb-2 flex-wrap">
+    <span class="badge bg-success fs-6" id="cValid"></span><span class="badge bg-warning text-dark fs-6" id="cDup"></span><span class="badge bg-danger fs-6" id="cInv"></span>
+    <div class="form-check ms-3"><input class="form-check-input" type="checkbox" id="iIncDup"><label class="form-check-label" for="iIncDup">Include duplicates</label></div>
+    <span class="ms-auto small">Projected balance: <b id="iProj"></b></span>
+   </div>
+   <div class="alert alert-danger py-2 small" id="iInvMsg"><i class="fa fa-triangle-exclamation"></i> Fix the invalid rows in your file and upload it again — nothing will be saved while invalid rows remain. <button class="btn btn-link btn-sm p-0 ms-2" id="iFix">Simulate re-upload with fixes</button></div>
+   <div class="table-responsive"><table class="table table-sm table-striped align-middle" data-cy="importPreviewTable"><thead><tr><th>Line</th><th>Status</th><th>Date</th><th>Description</th><th>Labels</th><th class="text-end">Amount</th><th>Issues</th></tr></thead><tbody id="iRows"></tbody></table></div>
+   <button class="btn btn-secondary" id="iBack"><i class="fa fa-arrow-left"></i> Back</button>
+   <button class="btn btn-primary" id="iConfirm" data-cy="importConfirm"><i class="fa fa-check"></i> Confirm import</button>
+  </div>
+  <div id="iStep3" style="display:none"><div class="alert alert-success" id="iDone"></div><button class="btn btn-primary" data-go="statement"><i class="fa fa-file-invoice-dollar"></i> View statement</button> <button class="btn btn-outline-secondary" id="iAgain">Import another file</button></div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const fmt=n=>(n<0?'−':'')+'€'+Math.abs(n).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+const amt=n=>`<span class="${n<0?'amount-neg':'amount-pos'}">${n<0?'':'+'}${fmt(n)}</span>`;
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('#protoNav .nav-link').forEach(a=>a.classList.toggle('active',a.dataset.go===id));window.scrollTo(0,0);}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go);}});
+
+// Recurring list
+const recs=[{id:1001,acc:'Current account',d:'Rent',l:['Housing'],a:-950,f:'MONTHLY',s:'2026-01-01',e:'',n:'2026-12-01',on:true},{id:1002,acc:'Current account',d:'Salary',l:['Salary'],a:3200,f:'MONTHLY',s:'2025-06-28',e:'',n:'2026-12-28',on:true},{id:1003,acc:'Savings',d:'Weekly savings',l:[],a:50,f:'WEEKLY',s:'2026-03-02',e:'2026-12-28',n:'2026-12-07',on:true},{id:1004,acc:'Current account',d:'Gym membership',l:['Leisure'],a:-39.9,f:'MONTHLY',s:'2025-01-15',e:'2026-06-15',n:'—',on:false}];
+function renderRecs(){document.getElementById('recBody').innerHTML=recs.map((r,i)=>`<tr data-cy="entityTable"><td><a href="#">${r.id}</a></td><td>${r.acc}</td><td>${r.d}</td><td>${r.l.map(x=>`<span class="badge bg-secondary me-1">${x}</span>`).join('')}</td><td class="text-end">${amt(r.a)}</td><td><span class="badge bg-info text-dark">${r.f}</span></td><td>${r.s}</td><td>${r.e||'<span class="text-muted">—</span>'}</td><td>${r.n}</td><td><button class="btn btn-sm badge ${r.on?'bg-success':'bg-secondary'}" data-tog="${i}" title="Toggle active">${r.on?'Active':(r.e?'Ended':'Paused')}</button></td><td class="text-end"><div class="btn-group"><a class="btn btn-info btn-sm" href="#"><i class="fa fa-eye"></i> View</a><a class="btn btn-primary btn-sm" href="#" data-go="recurringForm"><i class="fa fa-pencil-alt"></i> Edit</a><button class="btn btn-danger btn-sm" data-del="${i}"><i class="fa fa-times"></i> Delete</button></div></td></tr>`).join('');}
+renderRecs();
+document.getElementById('recBody').addEventListener('click',e=>{const d=e.target.closest('[data-del]'),t=e.target.closest('[data-tog]');if(d){if(confirm('Are you sure you want to delete Recurring Operation '+recs[d.dataset.del].id+'? Already posted operations are kept.')){const id=recs[d.dataset.del].id;recs.splice(d.dataset.del,1);renderRecs();flash('A Recurring Operation is deleted with identifier '+id);}}if(t){const r=recs[t.dataset.tog];r.on=!r.on;r.n=r.on?'2026-12-01':'—';renderRecs();flash('Recurring Operation '+r.id+(r.on?' resumed (no back-fill of skipped periods)':' paused'));}});
+function flash(m){const a=document.getElementById('recAlert');a.textContent=m;a.style.display='block';setTimeout(()=>a.style.display='none',3500);}
+
+// Recurring form
+function pastCount(){const s=new Date(document.getElementById('fStart').value),today=new Date('2026-11-30'),f=document.getElementById('fFreq').value;if(isNaN(s)||s>today)return 0;const days=(today-s)/864e5;return f==='DAILY'?Math.floor(days)+1:f==='WEEKLY'?Math.floor(days/7)+1:(today.getFullYear()-s.getFullYear())*12+today.getMonth()-s.getMonth()+(today.getDate()>=s.getDate()?1:0);}
+function updWarn(){const n=pastCount();document.getElementById('pastWarn').style.display=n>0?'block':'none';document.getElementById('pastN').textContent=n;}
+['fStart','fFreq'].forEach(id=>document.getElementById(id).addEventListener('change',updWarn));updWarn();
+document.getElementById('recForm').addEventListener('submit',e=>{e.preventDefault();const acc=fAccount.value,a=parseFloat(fAmount.value),d=fDesc.value.trim(),s=fStart.value,en=fEnd.value;let ok=true;const show=(id,bad)=>{document.getElementById(id).classList.toggle('d-none',!bad);if(bad)ok=false;};show('eAccount',!acc);show('eAmount',!a||!/^-?\d+(\.\d{1,2})?$/.test(fAmount.value));show('eDesc',!d);show('eEnd',en&&en<s);if(!ok)return;const id=1005+recs.length;recs.push({id,acc,d,l:['Housing'],a,f:fFreq.value,s,e:en,n:pastCount()>0?'2026-11-30 (catch-up)':s,on:fActive.checked});renderRecs();go('recurring');flash('A new Recurring Operation is created with identifier '+id);e.target.reset();fStart.value='2026-09-01';updWarn();});
+
+// Transfer
+const accounts=[{id:1,n:'Current account',b:1240.55,o:200},{id:2,n:'Savings',b:8200,o:0},{id:3,n:'Holiday pot',b:310.2,o:0}];
+function fillT(){const f=tFrom.value||'1';tFrom.innerHTML=accounts.map(a=>`<option value="${a.id}" ${a.id==f?'selected':''}>${a.n} — ${fmt(a.b)}</option>`).join('');const cur=tTo.value;tTo.innerHTML='<option value="">Select an account…</option>'+accounts.filter(a=>a.id!=tFrom.value).map(a=>`<option value="${a.id}" ${a.id==cur?'selected':''}>${a.n} — ${fmt(a.b)}</option>`).join('');const a=accounts.find(x=>x.id==tFrom.value);tFromInfo.innerHTML=`Available ${fmt(a.b+a.o)} (balance ${fmt(a.b)} + overdraft ${fmt(a.o)})`;}
+fillT();tFrom.addEventListener('change',fillT);
+tSubmit.addEventListener('click',()=>{const f=accounts.find(a=>a.id==tFrom.value),t=accounts.find(a=>a.id==tTo.value),v=parseFloat(tAmount.value);let msg;if(!t)msg='Please choose a target account.';else if(!(v>0)||!/^\d+(\.\d{1,2})?$/.test(tAmount.value))msg='Amount must be greater than 0 with at most 2 decimals.';else if(f.b-v<-f.o)msg=`Insufficient funds: this transfer would take <b>${f.n}</b> to ${fmt(f.b-v)}, below the overdraft limit of ${fmt(f.o)}. Nothing was moved.`;if(msg){tResult.innerHTML=`<div class="alert alert-danger" data-cy="transferResult"><i class="fa fa-circle-exclamation"></i> ${msg}</div>`;return;}f.b-=v;t.b+=v;tResult.innerHTML=`<div class="alert alert-success" data-cy="transferResult"><i class="fa fa-circle-check"></i> Transferred <b>${fmt(v)}</b> from ${f.n} to ${t.n}.<br><small>New balances: ${f.n} ${fmt(f.b)} · ${t.n} ${fmt(t.b)} · ref <code>7f3c-${Math.floor(Math.random()*9000+1000)}</code></small></div>`;tAmount.value='';tDesc.value='';tTo.value='';fillT();});
+
+// Statement
+const ops={'1':[['2026-11-01','Rent',['Housing'],-950,'recurring'],['2026-11-03','Carrefour',['Groceries'],-82.4,''],['2026-11-07','EDF electricity',['Utilities','Housing'],-64.1,''],['2026-11-10','Transfer to Savings',[],-300,'transfer'],['2026-11-14','Lidl',['Groceries'],-45.75,''],['2026-11-20','Cinema',['Leisure'],-24,''],['2026-11-28','Salary',['Salary'],3200,'recurring']],'2':[['2026-11-10','Transfer from Current account',[],300,'transfer'],['2026-11-02','Weekly savings',[],50,'recurring'],['2026-11-09','Weekly savings',[],50,'recurring'],['2026-11-16','Weekly savings',[],50,'recurring'],['2026-11-23','Weekly savings',[],50,'recurring']]};
+const opening={'1':-498.84,'2':7700};
+function renderS(){const acc=sAccount.value,m=sMonth.value;const list=m==='2026-11'?ops[acc]:[];const op=m==='2026-11'?opening[acc]:(m<'2026-11'?opening[acc]-200:opening[acc]+list.reduce((s,o)=>s+o[3],0));const cr=list.filter(o=>o[3]>0).reduce((s,o)=>s+o[3],0),db=list.filter(o=>o[3]<0).reduce((s,o)=>s+o[3],0),cl=op+cr+db;
+const card=(t,v,c,cy)=>`<div class="col-md-3"><div class="card summary-card"><div class="card-body"><div class="text-muted small">${t}</div><div class="value ${c}" ${cy?`data-cy="${cy}"`:''}>${fmt(v)}</div></div></div></div>`;
+sCards.innerHTML=card('Opening balance · 1 '+m,op,'','statementOpening')+card('Credits',cr,'amount-pos')+card('Debits',db,'amount-neg')+card('Closing balance · end of '+m,cl,cl<0?'amount-neg':'','statementClosing');
+const lt={};list.forEach(o=>{(o[2].length?o[2]:['Unlabelled']).forEach(l=>{lt[l]=(lt[l]||0)+o[3];});});const mx=Math.max(1,...Object.values(lt).map(Math.abs));
+sLabels.innerHTML=Object.keys(lt).length?Object.entries(lt).sort((a,b)=>a[1]-b[1]).map(([l,v])=>`<div class="mb-2"><div class="d-flex justify-content-between small"><span>${l}</span>${amt(v)}</div><div class="bar"><span style="width:${Math.abs(v)/mx*100}%;background:${v<0?'#dc3545':'#198754'}"></span></div></div>`).join(''):'<div class="text-muted small">No operations this month.</div>';
+sOps.innerHTML=list.length?list.slice().sort((a,b)=>a[0]<b[0]?-1:1).map(o=>`<tr><td>${o[0]}</td><td>${o[1]}</td><td>${o[2].map(x=>`<span class="badge bg-secondary me-1">${x}</span>`).join('')}</td><td>${o[4]==='recurring'?'<span class="badge bg-info text-dark"><i class="fa fa-rotate"></i> recurring</span>':o[4]==='transfer'?'<span class="badge bg-dark"><i class="fa fa-right-left"></i> transfer</span>':''}</td><td class="text-end">${amt(o[3])}</td></tr>`).join(''):'<tr><td colspan="5"><div class="alert alert-warning mb-0">No operations found for this month.</div></td></tr>';}
+function shift(d){const [y,mo]=sMonth.value.split('-').map(Number);const dt=new Date(y,mo-1+d,1);sMonth.value=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');renderS();}
+sPrev.onclick=()=>shift(-1);sNext.onclick=()=>shift(1);sMonth.onchange=renderS;sAccount.onchange=renderS;renderS();
+sExport.onclick=()=>{sExportMsg.style.display='block';sExportMsg.innerHTML=`<i class="fa fa-download"></i> Downloaded <code>statement-${sAccount.options[sAccount.selectedIndex].text.replace(/ /g,'-').toLowerCase()}-${sMonth.value}.csv</code> (date;description;amount;labels)`;};
+
+// Import
+let rows;const baseRows=()=>[{l:2,d:'2026-11-29',de:'Pharmacy',lb:['Health'],a:-18.5,st:'VALID',er:''},{l:3,d:'2026-11-14',de:'Lidl',lb:['Groceries'],a:-45.75,st:'DUPLICATE',er:'Matches existing operation on 2026-11-14'},{l:4,d:'2026-11-31',de:'Bakery',lb:[],a:-6.2,st:'INVALID',er:'Invalid date "2026-11-31"'},{l:5,d:'2026-11-26',de:'Refund Amazon',lb:['Shopping'],a:29.99,st:'VALID',er:''},{l:6,d:'2026-11-27',de:'Dinner',lb:['Restaurants'],a:-12.345,st:'INVALID',er:'Amount has more than 2 decimals; unknown label "Restaurants"'},{l:7,d:'2026-11-29',de:'Pharmacy',lb:['Health'],a:-18.5,st:'DUPLICATE',er:'Duplicate of line 2 in this file'}];
+const badge={VALID:'bg-success',DUPLICATE:'bg-warning text-dark',INVALID:'bg-danger'};
+function step(n){[1,2,3].forEach(i=>{document.getElementById('st'+i).classList.toggle('on',i<=n);document.getElementById('iStep'+i).style.display=i===n?'block':'none';});}
+iFile.onchange=()=>iPreview.disabled=!iFile.files.length;
+iPreview.onclick=()=>{rows=baseRows();renderI();step(2);};
+function renderI(){const c=s=>rows.filter(r=>r.st===s).length;cValid.textContent=c('VALID')+' valid';cDup.textContent=c('DUPLICATE')+' duplicates';cInv.textContent=c('INVALID')+' invalid';const inc=rows.filter(r=>r.st==='VALID'||(iIncDup.checked&&r.st==='DUPLICATE'));iProj.innerHTML=fmt(1240.55+inc.reduce((s,r)=>s+r.a,0));iInvMsg.style.display=c('INVALID')?'block':'none';iConfirm.disabled=c('INVALID')>0||inc.length===0;iConfirm.innerHTML=`<i class="fa fa-check"></i> Confirm import (${inc.length} rows)`;iRows.innerHTML=rows.map(r=>`<tr class="${r.st==='INVALID'?'table-danger':''}"><td>${r.l}</td><td><span class="badge ${badge[r.st]}">${r.st}</span></td><td>${r.d}</td><td>${r.de}</td><td>${r.lb.join(' | ')}</td><td class="text-end">${amt(r.a)}</td><td class="small ${r.st==='INVALID'?'text-danger':'text-muted'}">${r.er}</td></tr>`).join('');}
+iIncDup.onchange=renderI;
+iFix.onclick=()=>{rows=rows.map(r=>r.l===4?{...r,d:'2026-11-30',st:'VALID',er:''}:r.l===6?{...r,a:-12.35,lb:['Leisure'],st:'VALID',er:''}:r);renderI();};
+iBack.onclick=()=>{step(1);};
+iConfirm.onclick=()=>{const inc=rows.filter(r=>r.st==='VALID'||(iIncDup.checked&&r.st==='DUPLICATE'));const sk=rows.filter(r=>r.st==='DUPLICATE').length-(iIncDup.checked?rows.filter(r=>r.st==='DUPLICATE').length:0);iDone.innerHTML=`<i class="fa fa-circle-check"></i> Imported <b>${inc.length}</b> operations into Current account, skipped ${sk} duplicate(s). New balance ${fmt(1240.55+inc.reduce((s,r)=>s+r.a,0))}.`;step(3);};
+iAgain.onclick=()=>{iFile.value='';iPreview.disabled=true;iIncDup.checked=false;step(1);};
+</script>
+</body>
+</html>

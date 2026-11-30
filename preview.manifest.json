@@ -1,0 +1,14 @@
+{
+  "services": {
+    "backend": {
+      "cwd": ".",
+      "cmd": "./mvnw",
+      "args": ["-ntp", "spring-boot:run", "-Dspring-boot.run.arguments=--server.port=8080"],
+      "port": 8080,
+      "healthCheck": { "path": "/management/health", "timeoutSeconds": 300 }
+    }
+  },
+  "routes": {
+    "/": { "service": "backend", "stripPrefix": false }
+  }
+}

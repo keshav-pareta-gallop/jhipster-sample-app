@@ -1,6 +1,7 @@
 package io.github.jhipster.sample.repository;
 
 import io.github.jhipster.sample.domain.BankAccount;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,17 @@ import org.springframework.stereotype.Repository;
 public interface BankAccountRepository extends JpaRepository<BankAccount, Long> {
     @Query("select bankAccount from BankAccount bankAccount where bankAccount.user.login = ?#{authentication.name}")
     List<BankAccount> findByUserIsCurrentUser();
+
+    @Query("select bankAccount from BankAccount bankAccount left join fetch bankAccount.user where bankAccount.user.login = :login")
+    List<BankAccount> findAllByUserLogin(@Param("login") String login);
+
+    /**
+     * Loads the account with a {@code SELECT ... FOR UPDATE} row lock, held until the end of the transaction.
+     * Every balance change must go through this so concurrent postings serialize.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select bankAccount from BankAccount bankAccount left join fetch bankAccount.user where bankAccount.id = :id")
+    Optional<BankAccount> findByIdForUpdate(@Param("id") Long id);
 
     default Optional<BankAccount> findOneWithEagerRelationships(Long id) {
         return this.findOneWithToOneRelationships(id);

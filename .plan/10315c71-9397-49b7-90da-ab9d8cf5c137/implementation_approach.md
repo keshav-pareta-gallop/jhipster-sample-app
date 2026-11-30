@@ -1,0 +1,23 @@
+# Implementation Approach
+
+**Recommended: add a thin service layer for money-moving logic; keep JHipster entity/Resource/Angular patterns for CRUD.**
+
+Today `BankAccountResource` / `OperationResource` call repositories directly, there is no service layer for entities, `BankAccount.balance` is a plain CRUD field nothing maintains, and no endpoint filters by owner. This story needs balance integrity, ownership and a scheduler, so business rules move into services; Resources stay thin.
+
+**Backend (package `io.github.jhipster.sample`)**
+- `domain/RecurringOperation` + `domain/enumeration/Frequency` (DAILY/WEEKLY/MONTHLY). JHipster-style entity (fluent setters, `@Cache`, `@JsonIgnoreProperties`), plus `.jhipster/RecurringOperation.json` so the generator stays in sync.
+- `service/OperationPostingService`: the only place that posts money. Locks the account (`@Lock(PESSIMISTIC_WRITE)` `findByIdForUpdate`), checks `balance + amount ≥ −overdraftLimit`, adjusts `balance`, saves the Operation. `OperationResource` create/update/delete go through it (update/delete apply the delta), so balance stays consistent from now on. Operations with no bank account (allowed by the existing schema/tests) skip the balance step.
+- `service/OwnershipService` (wraps `SecurityUtils`): `assertCanAccess(BankAccount)`; `ROLE_ADMIN` bypasses. Retrofitted into `BankAccountResource`, `OperationResource` and all new endpoints (non-admin list = `findByUserIsCurrentUser`; non-admin create sets `user` = current user). Non-owned ids return **404**.
+- `service/RecurringOperationService` + `web/rest/RecurringOperationResource` (`/api/recurring-operations`, CRUD + PATCH, paginated like Operation).
+- `service/RecurringOperationScheduler`: `@Scheduled(cron = "${application.recurring.cron:0 5 0 * * *}")` (scheduling is already enabled in `AsyncConfiguration` and disabled in `testdev/testprod`, so tests call the service directly with an injected `Clock`). Each due recurring op runs in its own `REQUIRES_NEW` transaction: while `nextRunDate ≤ today` and `nextRunDate ≤ endDate` (if set) → post one Operation stamped with `recurring_operation_id` + `occurrence_date`, advance `nextRunDate` by frequency (MONTHLY anchored on the `startDate` day, clamped to month end). The loop is the catch-up; reaching the end date sets `active=false`. **Exactly-once** comes from a DB unique constraint on `(recurring_operation_id, occurrence_date)` plus `@Version` on the recurring op — a duplicate insert is caught and skipped, so a second node or a re-run cannot double-post. If a scheduled debit would break the overdraft limit, that occurrence is not posted, `nextRunDate` stays put and it is retried next run (WARN logged) — money is never silently dropped.
+- Catch-up also runs once on `ApplicationReadyEvent`, so a restart catches up straight away.
+- `service/TransferService` + `web/rest/TransferResource` (`POST /api/transfers`): one `@Transactional`; locks both accounts **in ascending id order** (deadlock-safe), validates ownership/same-account/funds, posts a debit and a credit sharing a `transfer_ref` UUID. Any exception rolls back both.
+- `service/StatementService` + endpoints on `BankAccountResource`: `GET /{id}/statement?month=YYYY-MM` and `GET /{id}/statement.csv?month=`. Opening = `balance − Σ(amount where date ≥ monthStart)`; closing = opening + Σ(month). Works even though the faker seed balances don't reconcile with seed operations.
+- `service/OperationCsvService` + `POST /api/bank-accounts/{id}/operations/import/preview` (multipart, no writes) and `/import/confirm` (re-validates server-side, saves all-or-nothing). CSV via **`jackson-dataformat-csv`** (same Jackson family already on the classpath).
+- Month boundaries use the app time zone through a `Clock` bean, so tests can pin time.
+
+**Frontend (Angular standalone components, signals, ng-bootstrap — same as `entities/bank-account`)**
+- `entities/recurring-operation/` generated-style list/detail/update/delete + routes + i18n.
+- `banking/transfer/`, `banking/statement/`, `banking/csv-import/` feature folders with their own services and `*.spec.ts`; routes registered in `entity.routes.ts`, menu items in `navbar.html`.
+
+**Tests** — new `*IT` per resource/service (scheduler exactly-once, catch-up, end date; transfer atomicity/limits/ownership; statement maths; CSV validation), unit tests for frequency date maths; Vitest specs for every new component/service; Cypress `recurring-operation.cy.ts`, `transfer.cy.ts`, `statement.cy.ts`, `csv-import.cy.ts`. Existing `BankAccountResourceIT` / `OperationResourceIT` create unowned accounts as `@WithMockUser`; they will be updated to assign the mock user as owner so they keep passing under the new ownership rules.

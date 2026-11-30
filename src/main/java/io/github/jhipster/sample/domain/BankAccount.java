@@ -37,6 +37,14 @@ public class BankAccount implements Serializable {
     @Column(name = "balance", precision = 21, scale = 2, nullable = false)
     private BigDecimal balance;
 
+    /**
+     * How far below zero the balance may go. Defaults to 0 when omitted (see {@link #applyDefaults()}).
+     */
+    @DecimalMin(value = "0")
+    @Digits(integer = 19, fraction = 2)
+    @Column(name = "overdraft_limit", precision = 21, scale = 2, nullable = false)
+    private BigDecimal overdraftLimit;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
@@ -46,6 +54,14 @@ public class BankAccount implements Serializable {
     private Set<Operation> operations = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
+
+    @PrePersist
+    @PreUpdate
+    void applyDefaults() {
+        if (this.overdraftLimit == null) {
+            this.overdraftLimit = BigDecimal.ZERO;
+        }
+    }
 
     public Long getId() {
         return this.id;
@@ -84,6 +100,19 @@ public class BankAccount implements Serializable {
 
     public void setBalance(BigDecimal balance) {
         this.balance = balance;
+    }
+
+    public BigDecimal getOverdraftLimit() {
+        return this.overdraftLimit;
+    }
+
+    public BankAccount overdraftLimit(BigDecimal overdraftLimit) {
+        this.setOverdraftLimit(overdraftLimit);
+        return this;
+    }
+
+    public void setOverdraftLimit(BigDecimal overdraftLimit) {
+        this.overdraftLimit = overdraftLimit;
     }
 
     public User getUser() {
@@ -156,6 +185,7 @@ public class BankAccount implements Serializable {
             "id=" + getId() +
             ", name='" + getName() + "'" +
             ", balance=" + getBalance() +
+            ", overdraftLimit=" + getOverdraftLimit() +
             "}";
     }
 }

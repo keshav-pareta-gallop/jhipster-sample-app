@@ -126,6 +126,7 @@ public class BankAccountResource {
             .map(existingBankAccount -> {
                 updateIfPresent(existingBankAccount::setName, bankAccount.getName());
                 updateIfPresent(existingBankAccount::setBalance, bankAccount.getBalance());
+                updateIfPresent(existingBankAccount::setOverdraftLimit, bankAccount.getOverdraftLimit());
 
                 return existingBankAccount;
             })
